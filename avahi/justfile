@@ -39,10 +39,18 @@ run:
         --volume {{services}}:/etc/avahi/services:Z \
         {{image}}
 
-destroy: stop rmimage rmpersistence
+upgrade:
+    -just stop
+    -just rmimage
+    just build run
+
+destroy:
+    -just stop
+    -just rmimage
+    -just rmpersistence
 
 stop:
-    podman stop {{app}}
+    -podman stop {{app}}
     podman rm {{app}}
 
 rmimage:

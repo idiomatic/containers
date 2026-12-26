@@ -48,12 +48,18 @@ run:
         --volume {{docroot}}:/usr/share/{{app}} \
         {{image}}
 
-upgrade: stop rmimage build run
+upgrade:
+    -just stop
+    -just rmimage
+    just build run
 
-destroy: stop rmimage rmpersistence
+destroy:
+    -just stop
+    -just rmimage
+    -just rmpersistence
 
 stop:
-    podman stop {{app}}
+    -podman stop {{app}}
     podman rm {{app}}
 
 rmimage:

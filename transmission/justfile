@@ -55,12 +55,18 @@ run:
         {{image}}
     @#--publish 9091:9091 --publish 51413:51413 --publish 51413:51413/udp
 
-upgrade: stop rmimage build run
+upgrade:
+    -just stop
+    -just rmimage
+    just build run
 
-destroy: stop rmimage rmpersistence
+destroy:
+    -just stop
+    -just rmimage
+    -just rmpersistence
 
 stop:
-    podman stop {{app}}
+    -podman stop {{app}}
     podman rm {{app}}
 
 rmimage:

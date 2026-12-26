@@ -25,10 +25,17 @@ run:
 test PROXY:
     podman run --rm docker.io/curlimages/curl -x http://{{PROXY}}:{{port}} -s https://ifconfig.io
 
-destroy: stop rmimage
+upgrade:
+    -just stop
+    -just rmimage
+    just build run
+
+destroy:
+    -just stop
+    -just rmimage
 
 stop:
-    podman stop {{app}}
+    -podman stop {{app}}
     podman rm {{app}}
 
 rmimage:
