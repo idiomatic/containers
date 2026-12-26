@@ -48,6 +48,8 @@ run:
         --volume {{docroot}}:/usr/share/{{app}} \
         {{image}}
 
+upgrade: stop rmimage build run
+
 destroy: stop rmimage rmpersistence
 
 stop:

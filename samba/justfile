@@ -74,6 +74,8 @@ run:
         --volume {{review}}:/tank/review \
         {{image}}
 
+upgrade: stop rmimage build run readdusers
+
 destroy: stop rmimage rmpersistence
 
 stop:
