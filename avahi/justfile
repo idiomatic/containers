@@ -1,6 +1,5 @@
 app      := "avahi"
 image    := app
-hostname := app
 
 zfsdir         := "/tank"
 persistence    := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }

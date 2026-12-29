@@ -8,7 +8,8 @@
   </service>
   <service>
     <type>_device-info._tcp</type>
-    <txt-record>model=Xserve</txt-record>
+    <port>0</port>
+    <txt-record>model=RackMac</txt-record>
   </service>
   <service>
     <type>_adisk._tcp</type>
