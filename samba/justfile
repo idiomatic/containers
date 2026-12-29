@@ -72,6 +72,7 @@ run:
         --volume {{shared}}:/tank/shared \
         --volume {{downloads}}:/tank/downloads \
         --volume {{review}}:/tank/review \
+        --tmpfs /tmpfs:size=4g,mode=1777 \
         {{image}}
 
 upgrade:
@@ -133,6 +134,9 @@ readdusers:
     @just readduser media 1002
     @just readduser brian 1027
     @just readduser kazuko 1029
+    @just readduser muggle 1030
+    @just readduser rnesius 1031
+    @just readduser bench 1032
 
 readduser USER ID:
     podman exec -i samba adduser -D -u {{ID}} -G samba -s /bin/true -h /tank/home/{{USER}} -g {{USER}} {{USER}}
