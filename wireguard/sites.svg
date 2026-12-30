@@ -163,14 +163,14 @@
 <text x="1407.5" y="128" class="t s" text-anchor="middle">nordvpn 10.253.3.2</text>
 <line x1="1407" y1="140" x2="1407" y2="180" class="wire"/>
 <circle cx="1407" cy="180" r="4.5" class="dot nordvpn"/>
-<line x1="1270" y1="180" x2="1270" y2="218" class="wire"/>
-<line x1="1270" y1="262" x2="1270" y2="435" class="wire"/>
-<circle cx="1270" cy="180" r="4.5" class="dot nordvpn"/>
-<rect x="1206" y="218" width="128" height="44" rx="5" class="box nordvpn"/>
-<text x="1270.0" y="236" class="t b" text-anchor="middle">socat</text>
-<text x="1270.0" y="250" class="t s" text-anchor="middle">:8080 → tinyproxy</text>
-<line x1="1270" y1="445" x2="1270" y2="570" class="wire"/>
-<circle cx="1270" cy="570" r="4.5" class="dot lan"/>
+<line x1="1238" y1="180" x2="1238" y2="218" class="wire"/>
+<line x1="1238" y1="262" x2="1238" y2="435" class="wire"/>
+<circle cx="1238" cy="180" r="4.5" class="dot nordvpn"/>
+<rect x="1174" y="218" width="128" height="44" rx="5" class="box nordvpn"/>
+<text x="1238.0" y="236" class="t b" text-anchor="middle">socat</text>
+<text x="1238.0" y="250" class="t s" text-anchor="middle">:8080 → tinyproxy</text>
+<line x1="1238" y1="445" x2="1238" y2="570" class="wire"/>
+<circle cx="1238" cy="570" r="4.5" class="dot lan"/>
 <line x1="1406" y1="440" x2="1406" y2="476" class="wire"/>
 <circle cx="1406" cy="440" r="4.5" class="dot spaceward"/>
 <rect x="1347" y="471" width="128" height="58" rx="5" class="box spaceward"/>
@@ -180,13 +180,13 @@
 <text x="1406.0" y="522" class="t s" text-anchor="middle">→ site 2</text>
 <line x1="1406" y1="534" x2="1406" y2="570" class="wire"/>
 <circle cx="1406" cy="570" r="4.5" class="dot lan"/>
-<line x1="1133" y1="440" x2="1133" y2="483" class="wire"/>
-<circle cx="1133" cy="440" r="4.5" class="dot spaceward"/>
-<rect x="1069" y="483" width="128" height="44" rx="5" class="box spaceward"/>
-<text x="1133.0" y="501" class="t b" text-anchor="middle">socat</text>
-<text x="1133.0" y="515" class="t s" text-anchor="middle">:445 → turnkey NAS</text>
-<line x1="1133" y1="527" x2="1133" y2="570" class="wire"/>
-<circle cx="1133" cy="570" r="4.5" class="dot lan"/>
+<line x1="1070" y1="440" x2="1070" y2="483" class="wire"/>
+<circle cx="1070" cy="440" r="4.5" class="dot spaceward"/>
+<rect x="1006" y="483" width="128" height="44" rx="5" class="box spaceward"/>
+<text x="1070.0" y="501" class="t b" text-anchor="middle">socat</text>
+<text x="1070.0" y="515" class="t s" text-anchor="middle">:445 → turnkey NAS</text>
+<line x1="1070" y1="527" x2="1070" y2="570" class="wire"/>
+<circle cx="1070" cy="570" r="4.5" class="dot lan"/>
 <line x1="997" y1="570" x2="997" y2="600" class="wire"/>
 <circle cx="997" cy="570" r="4.5" class="dot lan"/>
 <rect x="935" y="600" width="125" height="44" rx="5" class="box lan"/>
@@ -194,9 +194,9 @@
 <text x="997.5" y="632" class="t s" text-anchor="middle">:445</text>
 <path d="M98 326 L103 334 L93 334 Z M92 324 h12 v2 h-12 Z" class="arrow"/>
 <path d="M750 456 L755 464 L745 464 Z M744 454 h12 v2 h-12 Z" class="arrow"/>
-<path d="M1270 196 L1275 204 L1265 204 Z M1264 194 h12 v2 h-12 Z" class="arrow"/>
+<path d="M1238 196 L1243 204 L1233 204 Z M1232 194 h12 v2 h-12 Z" class="arrow"/>
 <path d="M1406 456 L1411 464 L1401 464 Z M1400 454 h12 v2 h-12 Z" class="arrow"/>
-<path d="M1133 554 L1138 546 L1128 546 Z M1127 554 h12 v2 h-12 Z" class="arrow"/>
+<path d="M1070 554 L1075 546 L1065 546 Z M1064 554 h12 v2 h-12 Z" class="arrow"/>
 <path d="M570 196 L575 204 L565 204 Z M564 194 h12 v2 h-12 Z" class="arrow"/>
 <line x1="20" y1="752" x2="50" y2="752" class="bus vivendi"/>
 <text x="58" y="756" class="t" text-anchor="start">vivendi 10.250/16: sites 1 and 2</text>
