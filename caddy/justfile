@@ -47,12 +47,10 @@ start: run
 # Start it on the default network, where its host ports lead, and on each site
 # network, where peer sites' relays reach it.
 run:
-    #!/bin/sh
-    set -eu
-    set -- --network podman
-    for n in {{networks}}; do set -- "$@" --network "$n"; done
     podman run --detach --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} "$@" --cap-add NET_ADMIN \
+        --name {{app}} --hostname {{hostname}} \
+        --network=podman {{prepend("--network=", networks)}} \
+        --cap-add NET_ADMIN \
         --publish 80:80 \
         --publish 443:443 \
         --publish 443:443/udp \
