@@ -48,6 +48,9 @@ run:
         --volume {{docroot}}:/usr/share/{{app}} \
         {{image}}
 
+reload:
+    podman exec {{app}} caddy reload --config /etc/caddy/Caddyfile
+
 upgrade:
     -just stop
     -just rmimage
