@@ -6,7 +6,7 @@ image    := app
 hostname := app
 # The network to join, with its address there, in podman's NETWORK:ip=ADDRESS
 # form; a site's transmission.env overrides it with NETWORK=....
-network  := env("NETWORK", "mullvad:ip=10.252.2.14")
+network  := env("NETWORK", "mullvad:ip=10.252.2.21")
 port     := "9091"
 uid      := "1000"
 gid      := "1000"

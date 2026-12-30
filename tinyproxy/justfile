@@ -7,8 +7,8 @@ hostname := app
 # Clients use the relays' port, 8080; tinyproxy itself listens on 8888.
 port     := "8080"
 # The network to join, with its address there, in podman's NETWORK:ip=ADDRESS
-# form; a site's tinyproxy.env overrides it with NETWORK=... (site 3: nordvpn:ip=10.253.3.13).
-network  := env("NETWORK", "mullvad:ip=10.252.2.13")
+# form; a site's tinyproxy.env overrides it with NETWORK=... (site 3: nordvpn:ip=10.253.3.20).
+network  := env("NETWORK", "mullvad:ip=10.252.2.20")
 
 [private]
 default:

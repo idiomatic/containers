@@ -6,7 +6,7 @@ image    := "docker.io/library/caddy:latest"
 hostname := app
 # The site networks to join, each with its address there, in podman's
 # NETWORK:ip=ADDRESS form; a site's caddy.env overrides them with NETWORKS="...".
-networks := env("NETWORKS", "vivendi:ip=10.250.2.16 spaceward:ip=10.251.2.16")
+networks := env("NETWORKS", "vivendi:ip=10.250.2.23 spaceward:ip=10.251.2.23")
 
 zfsdir             := "/tank"
 persistence        := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }

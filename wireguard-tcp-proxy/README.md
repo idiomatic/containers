@@ -4,7 +4,7 @@ Relays one TCP port into a network made by [wireguard](../wireguard/README.md), 
 
 ## Usage
 
-1. **Config:** copy [example.env](example.env) to `RELAY.env`: the networks to join, each with the relay's address on it (`NETWORKS`, as `vivendi:ip=10.250.2.4`), the port (`LISTEN`), the host port for this site's LAN (`PUBLISH`), the address to listen on if only the LAN connects (`BIND`), and the address to reach (`TARGET`, here or at a peer site).
+1. **Config:** copy [example.env](example.env) to `RELAY.env`: the networks to join, each with the relay's address on it (`NETWORKS`, as `vivendi:ip=10.250.2.11`), the port (`LISTEN`), the host port for this site's LAN (`PUBLISH`), the address to listen on if only the LAN connects (`BIND`), and the address to reach (`TARGET`, here or at a peer site).
 2. **Run:** `just build run RELAY`.
 
 ## Config
@@ -13,11 +13,11 @@ Relays one TCP port into a network made by [wireguard](../wireguard/README.md), 
 
 | Variable | Example (site 2's transmission relay) | Meaning |
 |---|---|---|
-| `NETWORKS` | `mullvad:ip=10.252.2.4 vivendi:ip=10.250.2.4` | The wireguard networks to join, each with the relay's address on it: the one `TARGET` is on, and any whose peer sites reach `TARGET` through this relay |
+| `NETWORKS` | `mullvad:ip=10.252.2.11 vivendi:ip=10.250.2.11` | The wireguard networks to join, each with the relay's address on it: the one `TARGET` is on, and any whose peer sites reach `TARGET` through this relay |
 | `LISTEN` | `9091` | TCP port listened on in every network |
 | `PUBLISH` | `9091` | Host port published to `LISTEN`, for this site's LAN, unique on the host; empty if only peer sites connect |
-| `BIND` | empty; `10.88.255.4` at site 1 | Empty to listen on every network; else the relay's fixed address on the default network, the only one listened on, so only this site's LAN connects; unique on the host |
-| `TARGET` | `10.252.2.14:9091` | Address and port to relay to: a container here or at a peer site, or a device on this site's LAN |
+| `BIND` | empty; `10.88.255.11` at site 1 | Empty to listen on every network; else the relay's fixed address on the default network, the only one listened on, so only this site's LAN connects; unique on the host |
+| `TARGET` | `10.252.2.21:9091` | Address and port to relay to: a container here or at a peer site, or a device on this site's LAN |
 
 ## Design
 

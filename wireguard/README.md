@@ -20,8 +20,8 @@ With `NETWORK` the network's name, on each host:
   1. `just build import mullvad se-sto-wg-011.conf 10.252.2.0/24 10.252.2.2` puts the provider's private key in the secret, and writes `mullvad.env` anew, with this site's `SUBNET` and `TUNNEL_IP` as given and the provider's address and DNS, and `mullvad.peers`, with the provider as the one peer.
   2. `just mknet mullvad run mullvad`; `just test mullvad` prints the provider's address, not this host's.
 * **Apps:** attach at their last octet in [Addresses](#addresses) on this site's subnet.
-* **Outside access:** one [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md) relay per app port, for example `NETWORKS="mullvad:ip=10.252.2.3"`, `LISTEN=8080`, `PUBLISH=8080`, `TARGET=10.252.2.13:8888` for tinyproxy at site 2.
-* **Shared by several sites:** an app on a site network joins each network that needs it, at the same host part on each (samba `10.250.2.15` and `10.251.2.15`); an app on a VPN network stays there, since a site network would give it the container network's DNS outside the tunnel, and one relay serves it to every network, for example `NETWORKS="mullvad:ip=10.252.2.4 vivendi:ip=10.250.2.4 spaceward:ip=10.251.2.4"`. Either way the networks stay apart: neither forwards between them.
+* **Outside access:** one [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md) relay per app port, for example `NETWORKS="mullvad:ip=10.252.2.10"`, `LISTEN=8080`, `PUBLISH=8080`, `TARGET=10.252.2.20:8888` for tinyproxy at site 2.
+* **Shared by several sites:** an app on a site network joins each network that needs it, at the same host part on each (samba `10.250.2.22` and `10.251.2.22`); an app on a VPN network stays there, since a site network would give it the container network's DNS outside the tunnel, and one relay serves it to every network, for example `NETWORKS="mullvad:ip=10.252.2.11 vivendi:ip=10.250.2.11 spaceward:ip=10.251.2.11"`. Either way the networks stay apart: neither forwards between them.
 
 ## Config
 
@@ -44,18 +44,19 @@ Each container takes the same last octet in every network it joins; these are co
 |---|---|---|---|
 | `.1` | the host's bridge | every network | podman |
 | `.2` | the wireguard tunnel | every wireguard network | `TUNNEL_IP` |
-| `.3` | tinyproxy relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS`[^user-relay-3] |
-| `.4` | transmission relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
-| `.5` | samba relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
-| `.6` | caddy-http relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
-| `.7` | caddy-https relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
-| `.8` | nas relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
-| `.13` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | [tinyproxy/justfile](../tinyproxy/justfile)'s `network`, or `NETWORK` in `tinyproxy.env` |
-| `.14` | transmission | `mullvad` | [transmission/justfile](../transmission/justfile)'s `network`, or `NETWORK` in `transmission.env` |
-| `.15` | samba | site networks (`vivendi`, `spaceward`) | [samba/justfile](../samba/justfile)'s `networks`, or `NETWORKS` in `samba.env` |
-| `.16` | caddy | site networks | [caddy/justfile](../caddy/justfile)'s `networks`, or `NETWORKS` in `caddy.env` |
+| `.3`–`.9` | reserved for more tunnels | | |
+| `.10` | tinyproxy relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS`[^user-relay-10] |
+| `.11` | transmission relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
+| `.12` | samba relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
+| `.13` | caddy-http relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
+| `.14` | caddy-https relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
+| `.15` | nas relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
+| `.20` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | [tinyproxy/justfile](../tinyproxy/justfile)'s `network`, or `NETWORK` in `tinyproxy.env` |
+| `.21` | transmission | `mullvad` | [transmission/justfile](../transmission/justfile)'s `network`, or `NETWORK` in `transmission.env` |
+| `.22` | samba | site networks (`vivendi`, `spaceward`) | [samba/justfile](../samba/justfile)'s `networks`, or `NETWORKS` in `samba.env` |
+| `.23` | caddy | site networks | [caddy/justfile](../caddy/justfile)'s `networks`, or `NETWORKS` in `caddy.env` |
 
-Apps take distinct octets, so one never shadows another when they share a network,[^agent-app-octets] and each app's last digit is its relay's: tinyproxy `.13` behind relay `.3`, through caddy `.16` behind `.6` (its second relay, `.7`, and the NAS's, which relays a LAN device, have no app to match).[^user-octet-sync] On the default network (podman's `10.88.0.0/16`), a relay's `BIND` is `10.88.255.N`, N its octet above: podman assigns addresses there from the bottom, so the top /24 is the least likely to collide.[^agent-bind-255]
+Apps take distinct octets, so one never shadows another when they share a network,[^agent-app-octets] and each app's last digit is its relay's: tinyproxy `.20` behind relay `.10`, through caddy `.23` behind `.13` (its second relay, `.14`, and the NAS's, `.15`, which relays a LAN device, have no app to match).[^user-octet-sync] On the default network (podman's `10.88.0.0/16`), a relay's `BIND` is `10.88.255.N`, N its octet above: podman assigns addresses there from the bottom, so the top /24 is the least likely to collide.[^agent-bind-255]
 
 ## Design
 
@@ -85,7 +86,7 @@ Apps take distinct octets, so one never shadows another when they share a networ
 * **Needs:** WireGuard in the host kernel, netavark 1.8+ (`isolate=strict`), and podman 4.7+ (`--route`).
 * **Tested:** in three Alpine 3.24 VMs (podman 5.8, netavark 1.17 with iptables): a site tunnel, relays from the LAN and between sites, and a VPN connection to a stand-in provider, including its kill switch (provider or tunnel down) and DNS redirection; not against Mullvad itself.
 
-[^user-relay-3]: The user's choice, 2026-12-30: relays from `.3`, after the tunnel, each relayed port at the same octet at every site.
+[^user-relay-10]: The user's choice, 2026-12-30: relays from `.10`, leaving `.3`–`.9` for more tunnels, each relayed port at the same octet at every site.
 [^agent-app-octets]: Suggested by an agent, 2026-12-30, when samba and caddy moved from `.10` and `.11`, which tinyproxy and transmission hold, to `.12` and `.13`.
 [^agent-bind-255]: Suggested by an agent, 2026-12-30, with no source.
-[^user-octet-sync]: The user's choice, 2026-12-30: relays in the apps' order, with matching last digits; the agent moved the apps from `.10`–`.13` to `.13`–`.16` to allow it.
+[^user-octet-sync]: The user's choice, 2026-12-30: relays in the apps' order, with matching last digits; the agent moved the apps from `.10`–`.13` to `.13`–`.16` to allow it, and to `.20`–`.23` when relays moved to `.10`.

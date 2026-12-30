@@ -6,7 +6,7 @@ image    := app
 hostname := app
 # The site networks to join, each with its address there, in podman's
 # NETWORK:ip=ADDRESS form; a site's samba.env overrides them with NETWORKS="...".
-networks := env("NETWORKS", "vivendi:ip=10.250.2.15 spaceward:ip=10.251.2.15")
+networks := env("NETWORKS", "vivendi:ip=10.250.2.22 spaceward:ip=10.251.2.22")
 
 #TODO more "zfs-y" switch
 zfsdir                 := "/tank"
