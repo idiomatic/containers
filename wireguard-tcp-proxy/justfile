@@ -1,0 +1,45 @@
+app   := "wireguard-tcp-proxy"
+image := app
+
+[private]
+default:
+    @just --list
+
+all RELAY: build (run RELAY)
+
+build:
+    podman build --tag {{image}} .
+
+start RELAY: (run RELAY)
+
+# Start relay RELAY from RELAY.env: listening on each of NETWORKS at its address,
+# or only on BIND, and on host port PUBLISH unless it's empty, relaying to TARGET.
+run RELAY:
+    #!/bin/sh
+    set -eu
+    . ./{{RELAY}}.env
+    # A relay for this site's LAN alone listens only on its fixed address on the
+    # default network, where the host port leads, so peer sites can't connect.
+    if [ -n "$BIND" ]; then set -- --network "podman:ip=$BIND"; else set -- --network podman; fi
+    for n in $NETWORKS; do set -- "$@" --network "$n"; done
+    # Only this site's LAN needs a host port; peer sites come in by their tunnel.
+    [ -z "$PUBLISH" ] || set -- "$@" --publish "$PUBLISH:$LISTEN"
+    podman run --detach --restart unless-stopped \
+        --name {{app}}-{{RELAY}} --hostname {{app}}-{{RELAY}} \
+        "$@" \
+        --env LISTEN="$LISTEN" --env TARGET="$TARGET" --env BIND="$BIND" \
+        {{image}}
+
+upgrade RELAY:
+    -just stop {{RELAY}}
+    just build run {{RELAY}}
+
+stop RELAY:
+    -podman stop {{app}}-{{RELAY}}
+    podman rm {{app}}-{{RELAY}}
+
+destroy RELAY:
+    -just stop {{RELAY}}
+
+rmimage:
+    podman rmi {{image}}

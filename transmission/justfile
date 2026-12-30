@@ -1,7 +1,12 @@
+set dotenv-load
+set dotenv-filename := "transmission.env"
+
 app      := "transmission"
 image    := app
 hostname := app
-network  := "container:wireguard"
+# The network to join, with its address there, in podman's NETWORK:ip=ADDRESS
+# form; a site's transmission.env overrides it with NETWORK=....
+network  := env("NETWORK", "mullvad:ip=10.252.2.14")
 port     := "9091"
 uid      := "1000"
 gid      := "1000"
@@ -46,14 +51,15 @@ mkvolume:
 
 start: run
 
+# Start it on its network, at its address there.
 run:
     podman run --detach --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} --network {{network}} \
+        --name {{app}} --hostname {{hostname}} --network "{{network}}" \
         --volume {{config}}:/config:Z \
         --volume {{watch}}:/watch:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
         --volume {{downloads}}:/downloads:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
         {{image}}
-    @#--publish 9091:9091 --publish 51413:51413 --publish 51413:51413/udp
+    @echo "reach its web UI through a wireguard-tcp-proxy relay to port {{port}} at {{network}}"
 
 upgrade:
     -just stop

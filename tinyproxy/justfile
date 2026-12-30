@@ -1,8 +1,14 @@
+set dotenv-load
+set dotenv-filename := "tinyproxy.env"
+
 app      := "tinyproxy"
 image    := "docker.io/vimagick/tinyproxy:latest"
 hostname := app
-port     := "8888"
-network  := "container:wireguard"
+# Clients use the relays' port, 8080; tinyproxy itself listens on 8888.
+port     := "8080"
+# The network to join, with its address there, in podman's NETWORK:ip=ADDRESS
+# form; a site's tinyproxy.env overrides it with NETWORK=... (site 3: nordvpn:ip=10.253.3.13).
+network  := env("NETWORK", "mullvad:ip=10.252.2.13")
 
 [private]
 default:
@@ -17,9 +23,10 @@ setup:
 
 start: run
 
+# Start it on its network, at its address there.
 run:
     podman run --detach --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} --network {{network}} \
+        --name {{app}} --hostname {{hostname}} --network "{{network}}" \
         {{image}}
 
 test PROXY:
