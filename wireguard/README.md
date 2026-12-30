@@ -1,6 +1,6 @@
 # wireguard
 
-Connects one isolated container network over WireGuard, as a site tunnel or a VPN connection. Apps attach only to the network; [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md) relays their ports to the outside.
+Connects one isolated container network over WireGuard, as a site tunnel or a VPN connection. Apps attach only to the network; [socat](../socat/README.md) relays their ports to the outside.
 
 * **Site tunnel:** joins the network to the same network at other sites, so containers at any of them reach each other across the Internet.
 * **VPN connection:** sends the network's traffic out through a provider (Mullvad), with no other way out.
@@ -20,7 +20,7 @@ With `NETWORK` the network's name, on each host:
   1. `just build import mullvad se-sto-wg-011.conf 10.252.2.0/24 10.252.2.2` puts the provider's private key in the secret, and writes `mullvad.env` anew, with this site's `SUBNET` and `TUNNEL_IP` as given and the provider's address and DNS, and `mullvad.peers`, with the provider as the one peer.
   2. `just mknet mullvad run mullvad`; `just test mullvad` prints the provider's address, not this host's.
 * **Apps:** attach at their last octet in [Addresses](#addresses) on this site's subnet.
-* **Outside access:** one [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md) relay per app port, for example `NETWORKS="mullvad:ip=10.252.2.10"`, `LISTEN=8080`, `PUBLISH=8080`, `TARGET=10.252.2.20:8888` for tinyproxy at site 2.
+* **Outside access:** one [socat](../socat/README.md) relay per app port, for example `NETWORKS="mullvad:ip=10.252.2.10"`, `LISTEN=8080`, `PUBLISH=8080`, `TARGET=10.252.2.20:8888` for tinyproxy at site 2.
 * **Shared by several sites:** an app on a site network joins each network that needs it, at the same host part on each (samba `10.250.2.22` and `10.251.2.22`); an app on a VPN network stays there, since a site network would give it the container network's DNS outside the tunnel, and one relay serves it to every network, for example `NETWORKS="mullvad:ip=10.252.2.11 vivendi:ip=10.250.2.11 spaceward:ip=10.251.2.11"`. Either way the networks stay apart: neither forwards between them.
 
 ## Config
@@ -45,12 +45,12 @@ Each container takes the same last octet in every network it joins; these are co
 | `.1` | the host's bridge | every network | podman |
 | `.2` | the wireguard tunnel | every wireguard network | `TUNNEL_IP` |
 | `.3`–`.9` | reserved for more tunnels | | |
-| `.10` | tinyproxy relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS`[^user-relay-10] |
-| `.11` | transmission relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
-| `.12` | samba relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
-| `.13` | caddy-http relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
-| `.14` | caddy-https relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
-| `.15` | nas relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
+| `.10` | tinyproxy relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS`[^user-relay-10] |
+| `.11` | transmission relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
+| `.12` | samba relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
+| `.13` | caddy-http relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
+| `.14` | caddy-https relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
+| `.15` | nas relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.20` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | [tinyproxy/justfile](../tinyproxy/justfile)'s `network`, or `NETWORK` in `tinyproxy.env` |
 | `.21` | transmission | `mullvad` | [transmission/justfile](../transmission/justfile)'s `network`, or `NETWORK` in `transmission.env` |
 | `.22` | samba | site networks (`vivendi`, `spaceward`) | [samba/justfile](../samba/justfile)'s `networks`, or `NETWORKS` in `samba.env` |

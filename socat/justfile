@@ -1,4 +1,4 @@
-app   := "wireguard-tcp-proxy"
+app   := "socat"
 image := app
 
 [private]

@@ -1,6 +1,6 @@
-# wireguard-tcp-proxy
+# socat
 
-Relays one TCP port into a network made by [wireguard](../wireguard/README.md), whose containers can't publish ports since the network is internal. It listens on the host and on other wireguard networks, so one relay serves this site's LAN and every peer site.
+Relays one TCP port into a container network whose containers can't publish ports, such as an internal one made by [wireguard](../wireguard/README.md). It listens on the host and on the other networks it joins, so one relay serves this site's LAN and every peer site.
 
 ## Usage
 
@@ -13,7 +13,7 @@ Relays one TCP port into a network made by [wireguard](../wireguard/README.md), 
 
 | Variable | Example (site 2's transmission relay) | Meaning |
 |---|---|---|
-| `NETWORKS` | `mullvad:ip=10.252.2.11 vivendi:ip=10.250.2.11` | The wireguard networks to join, each with the relay's address on it: the one `TARGET` is on, and any whose peer sites reach `TARGET` through this relay |
+| `NETWORKS` | `mullvad:ip=10.252.2.11 vivendi:ip=10.250.2.11` | The container networks to join, each with the relay's address on it: the one `TARGET` is on, and any whose peer sites reach `TARGET` through this relay |
 | `LISTEN` | `9091` | TCP port listened on in every network |
 | `PUBLISH` | `9091` | Host port published to `LISTEN`, for this site's LAN, unique on the host; empty if only peer sites connect |
 | `BIND` | empty; `10.88.255.11` at site 1 | Empty to listen on every network; else the relay's fixed address on the default network, the only one listened on, so only this site's LAN connects; unique on the host |
@@ -26,11 +26,11 @@ Relays one TCP port into a network made by [wireguard](../wireguard/README.md), 
 * **No routing:** it relays at the application layer with IP forwarding off, so it opens no path between its networks beyond that port, and `isolate=strict` still holds between them.
 * **LAN targets:** `TARGET` may be on this site's LAN, reached through the default network, so a peer site reaches a device that isn't a container, such as a turnkey NAS.
 * **Publish:** only this site's LAN needs a host port, since peer sites come in by their tunnel; each relay listens on `LISTEN` in its own namespace, so relays share a `LISTEN` freely, and only `PUBLISH` must be unique on the host (site 2's NAS relay publishes 1445 to its 445, beside samba's 445).
-* **LAN only:** with `BIND`, the relay joins the default network at that address and listens only there; the host port leads to it, so the LAN connects, and a peer site dialing the relay's wireguard address is refused. Filtering by client address (socat's `range=`) would need each site's LAN subnet, since LAN clients arrive with their own addresses.
+* **LAN only:** with `BIND`, the relay joins the default network at that address and listens only there; the host port leads to it, so the LAN connects, and a peer site dialing the relay's address on a site network is refused. Filtering by client address (socat's `range=`) would need each site's LAN subnet, since LAN clients arrive with their own addresses.
 * **Limit:** podman assigns default-network addresses to other containers too, so a fixed `BIND` can collide with one already running, and the relay then fails to start (`IPAM error: requested ip address … is already allocated`); addresses from the top of the range (`10.88.255.x`) make that unlikely.
 * **Limit:** other containers on the default network can still connect to a `BIND` relay at its address there; acceptable while the host is trusted.
 * **Limit:** a relay without `BIND` listens on every network it joins, `TARGET`'s included, so site 2's tinyproxy and transmission relays accept connections on `mullvad`, where only their targets live; harmless, so [sites.svg](../wireguard/sites.svg)'s diode on that wire shows the way relayed connections go, not a refusal.
 * **Limit:** `BIND` with an empty `PUBLISH` reaches nothing.
 * **Replies:** each reply leaves by the route to its client: a peer site's through its network's tunnel, a LAN client's by the default network, whose default route outranks a VPN network's (metric 200).
-* **TCP only:** a `wireguard-udp-proxy`, when needed, would be this with socat's `UDP-LISTEN` and `UDP` addresses and a `/udp` publish, taking the same `RELAY.env`.
+* **TCP only:** UDP, when needed, would be socat's `UDP-LISTEN` and `UDP` addresses and a `/udp` publish, from the same `RELAY.env`.
 * **Tested:** with [wireguard](../wireguard/README.md)'s VM tests: one relay on three networks served the LAN and a peer site. `BIND`, in an Alpine 3.24 VM (podman 5.8) with a second VM as the LAN client: the LAN reached a `BIND` relay through its host port, and a container dialing its wireguard address was refused, while a relay without `BIND` served both.

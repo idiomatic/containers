@@ -1,5 +1,5 @@
 #!/bin/sh
-# Relay one TCP port into a WireGuard network: LISTEN here, TARGET (host:port) there.
+# Relay one TCP port into a container network: LISTEN here, TARGET (host:port) there.
 # BIND, if set, is the only address listened on.
 set -eu
 
