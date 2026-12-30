@@ -1,12 +1,11 @@
-set dotenv-load
+set lazy
 set dotenv-filename := "samba.env"
 
 app      := "samba"
 image    := app
 hostname := app
-# The site networks to join, each with its address there, in podman's
-# NETWORK:ip=ADDRESS form; a site's samba.env overrides them with NETWORKS="...".
-networks := env("NETWORKS", "vivendi:ip=10.250.2.22 spaceward:ip=10.251.2.22")
+# The site networks to join, from samba.env, as example.env shows.
+networks := env("NETWORKS")
 
 #TODO more "zfs-y" switch
 zfsdir                 := "/tank"

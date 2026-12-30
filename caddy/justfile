@@ -1,12 +1,11 @@
-set dotenv-load
+set lazy
 set dotenv-filename := "caddy.env"
 
 app      := "caddy"
 image    := "docker.io/library/caddy:latest"
 hostname := app
-# The site networks to join, each with its address there, in podman's
-# NETWORK:ip=ADDRESS form; a site's caddy.env overrides them with NETWORKS="...".
-networks := env("NETWORKS", "vivendi:ip=10.250.2.23 spaceward:ip=10.251.2.23")
+# The site networks to join, from caddy.env, as example.env shows.
+networks := env("NETWORKS")
 
 zfsdir             := "/tank"
 persistence        := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }
