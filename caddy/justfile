@@ -39,7 +39,7 @@ mkzfs:
 
 mkvolume:
     podman volume create {{config}}
-    podman cp Caddyfile {{config}}:/
+    cp Caddyfile $(podman volume mount {{config}})/
     podman volume create --ignore {{docroot}}
 
 start: run
