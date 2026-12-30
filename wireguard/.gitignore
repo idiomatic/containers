@@ -1,5 +1,7 @@
 *.conf
 *.env
 !example.env
+*.peers
+!example.peers
 *~
 ,*

@@ -2,7 +2,7 @@
 
 Connects one isolated container network over WireGuard, as a site tunnel or a VPN connection. Apps attach only to the network; [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md) relays their ports to the outside.
 
-* **Site tunnel:** joins the network to the same network at a peer site, so containers on either side reach each other across the Internet.
+* **Site tunnel:** joins the network to the same network at other sites, so containers at any of them reach each other across the Internet.
 * **VPN connection:** sends the network's traffic out through a provider (Mullvad), with no other way out.
 
 ![Three sites: vivendi joins sites 1 and 2, spaceward sites 2 and 3; sites 2 and 3 each have a VPN network](sites.svg)
@@ -11,12 +11,13 @@ Connects one isolated container network over WireGuard, as a site tunnel or a VP
 
 With `NETWORK` the network's name, on each host:
 
-* **Site tunnel, at both sites:**
-  1. Write `NETWORK.env`, as [example.env](example.env) does for site 2 of `vivendi`: this site's `SUBNET`, `TUNNEL_IP`, and `PORT`, the peer site's `PEER_SUBNET`, and, at one site only, the peer's host and port as `PEER_ENDPOINT`.
-  2. `just build key NETWORK` makes the private key as podman secret `wireguard-NETWORK` and prints the public key; put each site's in the other's `PEER_KEY`.
-  3. `just mknet NETWORK run NETWORK`; `just status NETWORK` shows the tunnel.
+* **Site tunnel, at every site:** one site, the hub, listens; the others dial it.
+  1. Write `NETWORK.env`, as [example.env](example.env) does for site 2 of `vivendi`, the hub: this site's `SUBNET` and `TUNNEL_IP`, the whole network's `NETWORK_SUBNET`, and, at the hub only, `PORT`.
+  2. `just build key NETWORK` makes the private key as podman secret `wireguard-NETWORK` and prints the public key.
+  3. Write `NETWORK.peers`, as [example.peers](example.peers) does: at the hub, a `[Peer]` for each other site, with its key and subnet; at another site, one for the hub, with its key, `NETWORK_SUBNET`, and its host and port as `Endpoint`.
+  4. `just mknet NETWORK run NETWORK`; `just status NETWORK` shows the tunnel. Adding a site changes only the hub's `NETWORK.peers`, then `just stop NETWORK run NETWORK` there.
 * **VPN connection:**
-  1. `just build import mullvad se-sto-wg-011.conf 10.252.2.0/24 10.252.2.2` puts the provider's private key in the secret, and writes `mullvad.env` anew: this site's `SUBNET` and `TUNNEL_IP` as given, and the provider's address, DNS, and peer.
+  1. `just build import mullvad se-sto-wg-011.conf 10.252.2.0/24 10.252.2.2` puts the provider's private key in the secret, and writes `mullvad.env` anew, with this site's `SUBNET` and `TUNNEL_IP` as given and the provider's address and DNS, and `mullvad.peers`, with the provider as the one peer.
   2. `just mknet mullvad run mullvad`; `just test mullvad` prints the provider's address, not this host's.
 * **Apps:** attach at their last octet in [Addresses](#addresses) on this site's subnet.
 * **Outside access:** one [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md) relay per app port, for example `NETWORKS="mullvad:ip=10.252.2.3"`, `LISTEN=8080`, `PUBLISH=8080`, `TARGET=10.252.2.13:8888` for tinyproxy at site 2.
@@ -24,16 +25,14 @@ With `NETWORK` the network's name, on each host:
 
 ## Config
 
-`NETWORK.env` holds these, passed to the runtime and the tunnel as written; a VPN connection's comes from `import`.
+`NETWORK.env` holds these, passed to the runtime and the tunnel as written; a VPN connection's comes from `import`. `NETWORK.peers` holds the peers in WireGuard's own `[Peer]` format (`PublicKey`, `AllowedIPs`, `Endpoint`, `PersistentKeepalive`), which the tunnel loads with `wg addconf`.
 
 | Variable | Mode | Example (site 2) | Meaning |
 |---|---|---|---|
 | `SUBNET` | both | `10.250.2.0/24` | This site's subnet of the network |
 | `TUNNEL_IP` | both | `10.250.2.2` | The tunnel's address on `SUBNET`; `.1` is the host's bridge |
-| `PEER_KEY` | both | from site 1's `just key` | The peer's public key: the peer site's, or the provider's |
-| `PEER_ENDPOINT` | both | empty; `203.0.113.2:51820` at site 1 | Host and port to dial; empty on the listening side of a site tunnel |
-| `PORT` | site tunnel | `51820` | UDP port the tunnel listens on, published on the listening side; one per network on a host |
-| `PEER_SUBNET` | site tunnel | `10.250.1.0/24` | The peer site's subnet, routed through the tunnel and its only `allowed-ips` |
+| `NETWORK_SUBNET` | site tunnel | `10.250.0.0/16` | Every site's subnet together, routed through the tunnel |
+| `PORT` | site tunnel | `51820`; empty at sites 1 and 3 | UDP port the hub listens on and publishes; one per network on a host; empty at a site that only dials |
 | `ADDRESS` | VPN | `10.75.30.54/32` | The provider's address for this end; its presence makes a VPN connection |
 | `DNS` | VPN | `10.64.0.1` | The provider's DNS server, to which every query is redirected |
 
@@ -60,15 +59,16 @@ Apps take distinct octets, so one never shadows another when they share a networ
 
 ## Design
 
-* **One tunnel per container:** each instance serves one network and one peer; a host runs as many as it has networks.
-* **Mode:** `ADDRESS` (the provider's address for this end, set by `import`) makes it a VPN connection; otherwise `PEER_SUBNET` makes it a site tunnel.
-* **Config:** `NETWORK.env` spells out every value, which the justfile passes to the runtime and WireGuard as is, unchecked and underived.
+* **One tunnel per container:** each instance serves one network; a host runs as many as it has networks.
+* **Mode:** `ADDRESS` (the provider's address for this end, set by `import`) makes it a VPN connection; otherwise `NETWORK_SUBNET` makes it a site tunnel.
+* **Config:** `NETWORK.env` and `NETWORK.peers` spell out every value, which the justfile passes to the runtime and WireGuard as is, unchecked and underived; the peers file holds only public keys.
 * **Addressing:** by convention, each network has a 10.N/16 (`vivendi` 10.250, `spaceward` 10.251, `mullvad` 10.252), each site a 10.N.M.0/24 of it with M the site's number in every network (site 2 is `10.250.2.0/24` and `10.251.2.0/24`), and the tunnel `.2`, since `.1` is the host's bridge.
 * **Port:** by convention, a site tunnel listens on UDP 51570 + N (51820 for 10.250), so a host's tunnels never collide.
 * **Network:** `--internal` (no default route, no NAT), `isolate=strict` (no traffic to other container networks), and MTU 1420 (WireGuard's overhead).
-* **Site tunnel:** the network routes `PEER_SUBNET` through the tunnel, which forwards only between the network (`net0`) and `wg0`, never to its underlay; addresses cross unchanged, and `allowed-ips` is `PEER_SUBNET` alone, so WireGuard drops other sources. The side with an empty `PEER_ENDPOINT` publishes its port; the other dials it with a 25 s keepalive, so it can sit behind NAT.
-* **Re-dial:** a dialing tunnel without a handshake for 5 minutes takes a new source port. A listening host that rebooted, or whose tunnel was recreated, while the peer was dialing holds a conntrack entry from before its port mapping, which bypasses it and which the peer's retries keep alive; a new port is a new entry, which the mapping catches. Tested: a tunnel recreated while its peer dialed stayed down for 4 minutes without it, and came back in 4.5 minutes with it; a clean reboot reconnected in 14 s without needing it.
-* **VPN connection:** `wg0` carries `ADDRESS` with `allowed-ips 0.0.0.0/0`; policy routing, as wg-quick does it, sends the tunnel's own (marked) packets by the underlay and everything else by `wg0`. The network goes out only through `wg0`, translated to `ADDRESS`, with only replies back and TCP segments clamped to the MTU, so apps have no other route out (a kill switch).
+* **Hub:** one site per network listens and publishes `PORT`; every other site dials it with a 25 s keepalive, so it can sit behind NAT, and reaches the rest through it. Only the hub needs a public address, and only dialers re-dial, so no tunnel both listens and changes its port.
+* **Site tunnel:** the network routes `NETWORK_SUBNET` through the tunnel, which forwards between the network (`net0`) and `wg0`, and from `wg0` back to `wg0` at the hub, never to its underlay; addresses cross unchanged. Each peer's `AllowedIPs` picks where a packet goes and which sources WireGuard accepts: each site's subnet at the hub, and `NETWORK_SUBNET` for the hub elsewhere.
+* **Re-dial:** a dialing tunnel whose hub has had no handshake for 5 minutes takes a new source port. A listening host that rebooted, or whose tunnel was recreated, while the peer was dialing holds a conntrack entry from before its port mapping, which bypasses it and which the peer's retries keep alive; a new port is a new entry, which the mapping catches. Tested: a tunnel recreated while its peer dialed stayed down for 4 minutes without it, and came back in 4.5 minutes with it; a clean reboot reconnected in 14 s without needing it.
+* **VPN connection:** `wg0` carries `ADDRESS`, and its one peer, the provider, `AllowedIPs = 0.0.0.0/0`; policy routing, as wg-quick does it, sends the tunnel's own (marked) packets by the underlay and everything else by `wg0`. The network goes out only through `wg0`, translated to `ADDRESS`, with only replies back and TCP segments clamped to the MTU, so apps have no other route out (a kill switch).
 * **VPN network:** its default route through the tunnel has metric 200, so a relay's own default route (its default network's) stays ahead and its replies to the LAN don't enter the tunnel; the container network's DNS is off (`--disable-dns`), since it would forward from the host, outside the tunnel, so apps reach each other by address. Apps keep the host's resolvers in `resolv.conf`, and the tunnel redirects every DNS query (port 53) to the provider's `DNS`, so no app needs a setting and none leaks.
 * **Keys:** a container secret, made by `key` or imported by `import`, mounted at `/run/secrets/wg-key` with mode 0400; never in a file here, argv, or the environment.
 * **Prior art:** it replaces a `jordanpotter/wireguard` container whose apps shared its network namespace and whose ports it published.
@@ -76,8 +76,9 @@ Apps take distinct octets, so one never shadows another when they share a networ
 ## Limits
 
 * **Limit:** the host has an address on every network's bridge (`.1`), so a host service listening on every interface is reachable from it; acceptable while the host is trusted.
-* **Limit:** on a site tunnel, names resolve only at the local site (the container network's DNS); reach the peer's containers by address, or `--add-host`.
-* **Limit:** one peer per network; more sites need a tunnel per pair.
+* **Limit:** on a site tunnel, names resolve only at the local site (the container network's DNS); reach other sites' containers by address, or `--add-host`.
+* **Limit:** traffic between two sites that dial goes through the hub, and a network is down at every site while its hub is.
+* **Limit:** every site on a network reaches every other's containers on it; keeping two sites apart takes separate networks.
 * **Limit:** subnets are chosen by hand; the runtime refuses a network whose subnet overlaps another's on the host.
 * **Limit:** IPv4 only; `import` drops the provider's IPv6 address and DNS.
 * **Limit:** no inbound ports through the provider (Mullvad offers none), so transmission's peer port stays closed.

@@ -11,19 +11,19 @@ all NETWORK: build (mknet NETWORK) (run NETWORK)
 build:
     podman build --tag {{image}} .
 
-# Site tunnel: make NETWORK's private key as a podman secret, and print its public key for the peer.
+# Site tunnel: make NETWORK's private key as a podman secret, and print its public key for the peers.
 key NETWORK:
     #!/bin/sh
     set -eu
     podman secret exists {{app}}-{{NETWORK}} && { echo "{{app}}-{{NETWORK}} exists"; exit 0; }
     key=$(podman run --rm --entrypoint wg {{image}} genkey)
     printf '%s' "$key" | podman secret create {{app}}-{{NETWORK}} - >/dev/null
-    printf 'public key for the peer: '
+    printf 'public key for the peers: '
     printf '%s' "$key" | podman run --rm -i --entrypoint wg {{image}} pubkey
 
 # VPN connection: import a provider's wg-quick FILE, its private key into a podman
-# secret, and its address, DNS, and peer into a new NETWORK.env, beside this
-# site's SUBNET and the tunnel's TUNNEL_IP on it.
+# secret, its address and DNS into a new NETWORK.env, beside this site's SUBNET
+# and the tunnel's TUNNEL_IP on it, and its peer into a new NETWORK.peers.
 import NETWORK FILE SUBNET TUNNEL_IP:
     #!/bin/sh
     set -eu
@@ -35,10 +35,14 @@ import NETWORK FILE SUBNET TUNNEL_IP:
     TUNNEL_IP={{TUNNEL_IP}}
     ADDRESS=$(get Address | first_v4)
     DNS=$(get DNS | first_v4)
-    PEER_KEY=$(get PublicKey)
-    PEER_ENDPOINT=$(get Endpoint)
     EOF
-    echo "imported {{FILE}} as {{NETWORK}}.env"
+    cat >{{NETWORK}}.peers <<EOF
+    [Peer]
+    PublicKey = $(get PublicKey)
+    AllowedIPs = 0.0.0.0/0
+    Endpoint = $(get Endpoint)
+    EOF
+    echo "imported {{FILE}} as {{NETWORK}}.env and {{NETWORK}}.peers"
 
 # Make the isolated container network NETWORK on this site's SUBNET.
 mknet NETWORK:
@@ -51,27 +55,26 @@ mknet NETWORK:
         # networks' (metric 200), and no container DNS, which would resolve outside it.
         set -- "$@" --route "0.0.0.0/0,$TUNNEL_IP,200" --disable-dns
     else
-        set -- "$@" --route "$PEER_SUBNET,$TUNNEL_IP"
+        set -- "$@" --route "$NETWORK_SUBNET,$TUNNEL_IP"
     fi
     podman network create "$@" {{NETWORK}}
 
 start NETWORK: (run NETWORK)
 
-# Start NETWORK's tunnel; a site tunnel publishes its UDP port unless it dials the peer.
+# Start NETWORK's tunnel with NETWORK.peers; a site tunnel with a PORT publishes it.
 run NETWORK:
     #!/bin/sh
     set -eu
     . ./{{NETWORK}}.env
-    set -- --env PEER_KEY="$PEER_KEY" --env PEER_ENDPOINT="$PEER_ENDPOINT"
     # The modes need different settings, and NETWORK.env holds only its own.
     if [ -n "${ADDRESS:-}" ]; then
         # No PORT or publish: nothing dials in to a VPN connection.
-        set -- "$@" --env ADDRESS="$ADDRESS" --env DNS="$DNS"
+        set -- --env ADDRESS="$ADDRESS" --env DNS="$DNS"
     else
         # Publish only to listen: a dialer needs no inbound port, since its
         # keepalive holds its NAT mapping open for the replies.
-        set -- "$@" --env PEER_SUBNET="$PEER_SUBNET" --env PORT="$PORT"
-        [ -n "$PEER_ENDPOINT" ] || set -- "$@" --publish "$PORT:$PORT/udp"
+        set -- --env NETWORK_SUBNET="$NETWORK_SUBNET" --env PORT="$PORT"
+        [ -z "$PORT" ] || set -- "$@" --publish "$PORT:$PORT/udp"
     fi
     podman run --detach --restart unless-stopped --init \
         --name {{app}}-{{NETWORK}} --hostname {{app}}-{{NETWORK}} \
@@ -81,6 +84,7 @@ run NETWORK:
         --network podman \
         --network "{{NETWORK}}:ip=$TUNNEL_IP,interface_name=net0" \
         --secret {{app}}-{{NETWORK}},target=wg-key,mode=0400 \
+        --volume ./{{NETWORK}}.peers:/etc/wireguard/peers.conf:ro,Z \
         "$@" {{image}}
 
 status NETWORK:

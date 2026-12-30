@@ -1,46 +1,47 @@
 #!/bin/sh
 # Connect one container network over WireGuard, in the mode its NETWORK.env sets:
-#   site tunnel (PEER_SUBNET): join it to the same network at a peer site;
+#   site tunnel (NETWORK_SUBNET): join it to the same network at other sites;
 #   VPN connection (ADDRESS): send all its traffic out through a provider,
 #   with no other way out.
-# Environment: PEER_KEY; PEER_ENDPOINT to dial; PEER_SUBNET and PORT, or ADDRESS and DNS.
-# The private key is the container secret at /run/secrets/wg-key.
+# Environment: NETWORK_SUBNET, and PORT to listen; or ADDRESS and DNS.
+# The private key is the container secret at /run/secrets/wg-key, and the
+# peers, in WireGuard's [Peer] format, are at /etc/wireguard/peers.conf.
 set -eu
 
-: "${PEER_KEY:?}"
 KEY=/run/secrets/wg-key
+PEERS=/etc/wireguard/peers.conf
 MARK=51820
 [ -r "$KEY" ] || { echo "no private key at $KEY" >&2; exit 1; }
+[ -r "$PEERS" ] || { echo "no peers at $PEERS" >&2; exit 1; }
 ip link show net0 >/dev/null || { echo "no net0: attach the network with interface_name=net0" >&2; exit 1; }
 if [ -n "${ADDRESS:-}" ]; then
-	: "${PEER_ENDPOINT:?a VPN connection dials its provider}" "${DNS:?a VPN connection resolves through its provider}"
-elif [ -z "${PEER_SUBNET:-}" ]; then
-	echo "set PEER_SUBNET (a site tunnel) or ADDRESS (a VPN connection)" >&2
+	: "${DNS:?a VPN connection resolves through its provider}"
+elif [ -z "${NETWORK_SUBNET:-}" ]; then
+	echo "set NETWORK_SUBNET (a site tunnel) or ADDRESS (a VPN connection)" >&2
 	exit 1
 fi
 
 set -- private-key "$KEY"
 [ -n "${PORT:-}" ] && set -- "$@" listen-port "$PORT"
-if [ -n "${ADDRESS:-}" ]; then
-	set -- "$@" fwmark $MARK peer "$PEER_KEY" allowed-ips 0.0.0.0/0
-else
-	set -- "$@" peer "$PEER_KEY" allowed-ips "$PEER_SUBNET"
-fi
-[ -n "${PEER_ENDPOINT:-}" ] && set -- "$@" endpoint "$PEER_ENDPOINT" persistent-keepalive 25
+[ -n "${ADDRESS:-}" ] && set -- "$@" fwmark $MARK
 ip link add wg0 type wireguard
 wg set wg0 "$@"
+wg addconf wg0 "$PEERS"
 ip link set wg0 mtu 1420 up
 
 if [ -z "${ADDRESS:-}" ]; then
-	# Site tunnel: route the peer's /24, and forward only between the network
-	# and the tunnel, never to the underlay.
-	ip route add "$PEER_SUBNET" dev wg0
+	# Site tunnel: route the other sites' part of the network to the tunnel,
+	# whose peers' allowed-ips pick the site. Forward only between the network
+	# and the tunnel, never to the underlay, and back out the tunnel, so a hub
+	# carries traffic between the sites that dial it.
+	ip route add "$NETWORK_SUBNET" dev wg0
 	nft -f - <<-EOF
 	table inet wireguard {
 		chain forward {
 			type filter hook forward priority 0; policy drop;
 			iifname "net0" oifname "wg0" accept
 			iifname "wg0" oifname "net0" accept
+			iifname "wg0" oifname "wg0" accept
 		}
 	}
 	EOF
@@ -76,13 +77,16 @@ fi
 
 wg show wg0
 
-# Dialing a site: when handshakes stop for 5 minutes, take a new source port.
-# The listener's host may hold a conntrack entry from before its port mapping
-# existed (after a reboot), which the old port's retries keep alive.
-if [ -n "${PEER_ENDPOINT:-}" ] && [ -z "${ADDRESS:-}" ]; then
+# Dialing a hub: when a peer's handshakes stop for 5 minutes, take a new source
+# port. The hub's host may hold a conntrack entry from before its port mapping
+# existed (after a reboot), which the old port's retries keep alive. A tunnel
+# that listens keeps its port, which its host publishes.
+if [ -z "${PORT:-}" ] && [ -z "${ADDRESS:-}" ]; then
 	while sleep 60; do
-		last=$(wg show wg0 latest-handshakes | cut -f2)
-		[ $(($(date +%s) - last)) -lt 300 ] || wg set wg0 listen-port 0
+		now=$(date +%s)
+		wg show wg0 latest-handshakes | while read -r peer last; do
+			[ $((now - last)) -lt 300 ] || { wg set wg0 listen-port 0; break; }
+		done
 	done
 fi
 exec sleep infinity
