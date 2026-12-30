@@ -1,0 +1,46 @@
+app   := "wireguard-tcp-proxy"
+image := app
+
+[private]
+default:
+    @just --list
+
+all RELAY: build (run RELAY)
+
+build:
+    podman build --tag {{image}} .
+
+start RELAY: (run RELAY)
+
+# Start relay RELAY from RELAY.env: published on the host and listening on each
+# of NETWORKS at host part HOST, relaying to TARGET.
+run RELAY:
+    #!/bin/sh
+    set -eu
+    . ./{{RELAY}}.env
+    case ${HOST:-} in '' | *[!0-9]*) echo "{{RELAY}}.env: HOST must be 3-254" >&2; exit 1 ;; esac
+    set --
+    for n in $NETWORKS; do
+        subnet=$(podman network inspect "$n" --format '{{{{range .Subnets}}{{{{.Subnet}}{{{{end}}')
+        set -- "$@" --network "$n:ip=${subnet%.0/24}.$HOST"
+    done
+    podman run --detach --restart unless-stopped \
+        --name {{app}}-{{RELAY}} --hostname {{app}}-{{RELAY}} \
+        --network podman "$@" \
+        --publish "$LISTEN:$LISTEN" \
+        --env LISTEN="$LISTEN" --env TARGET="$TARGET" \
+        {{image}}
+
+upgrade RELAY:
+    -just stop {{RELAY}}
+    just build run {{RELAY}}
+
+stop RELAY:
+    -podman stop {{app}}-{{RELAY}}
+    podman rm {{app}}-{{RELAY}}
+
+destroy RELAY:
+    -just stop {{RELAY}}
+
+rmimage:
+    podman rmi {{image}}

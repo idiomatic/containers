@@ -1,7 +1,8 @@
 app      := "transmission"
 image    := app
 hostname := app
-network  := "container:wireguard"
+network  := "mullvad"
+host     := "11"
 port     := "9091"
 uid      := "1000"
 gid      := "1000"
@@ -46,14 +47,19 @@ mkvolume:
 
 start: run
 
+# Start it on its network, at host part `host` of this site's subnet.
 run:
+    #!/bin/sh
+    set -eu
+    ip=$(podman network inspect {{network}} --format '{{{{range .Subnets}}{{{{.Subnet}}{{{{end}}')
+    ip=${ip%.0/24}.{{host}}
     podman run --detach --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} --network {{network}} \
+        --name {{app}} --hostname {{hostname}} --network "{{network}}:ip=$ip" \
         --volume {{config}}:/config:Z \
         --volume {{watch}}:/watch:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
         --volume {{downloads}}:/downloads:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
         {{image}}
-    @#--publish 9091:9091 --publish 51413:51413 --publish 51413:51413/udp
+    echo "reach its web UI through a wireguard-tcp-proxy relay to $ip:{{port}}"
 
 upgrade:
     -just stop
