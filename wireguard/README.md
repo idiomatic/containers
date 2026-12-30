@@ -53,8 +53,8 @@ Each container takes the same last octet in every network it joins; these are co
 | `.8` | nas relay | the networks each joins | [wireguard-tcp-proxy](../wireguard-tcp-proxy/README.md)'s `NETWORKS` |
 | `.13` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | [tinyproxy/justfile](../tinyproxy/justfile)'s `network`, or `NETWORK` in `tinyproxy.env` |
 | `.14` | transmission | `mullvad` | [transmission/justfile](../transmission/justfile)'s `network`, or `NETWORK` in `transmission.env` |
-| `.15` | samba | site networks (`vivendi`, `spaceward`) | samba's justfile (not yet) |
-| `.16` | caddy | site networks | caddy's justfile (not yet) |
+| `.15` | samba | site networks (`vivendi`, `spaceward`) | [samba/justfile](../samba/justfile)'s `networks`, or `NETWORKS` in `samba.env` |
+| `.16` | caddy | site networks | [caddy/justfile](../caddy/justfile)'s `networks`, or `NETWORKS` in `caddy.env` |
 
 Apps take distinct octets, so one never shadows another when they share a network,[^agent-app-octets] and each app's last digit is its relay's: tinyproxy `.13` behind relay `.3`, through caddy `.16` behind `.6` (its second relay, `.7`, and the NAS's, which relays a LAN device, have no app to match).[^user-octet-sync] On the default network (podman's `10.88.0.0/16`), a relay's `BIND` is `10.88.255.N`, N its octet above: podman assigns addresses there from the bottom, so the top /24 is the least likely to collide.[^agent-bind-255]
 

@@ -1,6 +1,12 @@
+set dotenv-load
+set dotenv-filename := "caddy.env"
+
 app      := "caddy"
 image    := "docker.io/library/caddy:latest"
 hostname := app
+# The site networks to join, each with its address there, in podman's
+# NETWORK:ip=ADDRESS form; a site's caddy.env overrides them with NETWORKS="...".
+networks := env("NETWORKS", "vivendi:ip=10.250.2.16 spaceward:ip=10.251.2.16")
 
 zfsdir             := "/tank"
 persistence        := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }
@@ -38,9 +44,15 @@ mkvolume:
 
 start: run
 
+# Start it on the default network, where its host ports lead, and on each site
+# network, where peer sites' relays reach it.
 run:
+    #!/bin/sh
+    set -eu
+    set -- --network podman
+    for n in {{networks}}; do set -- "$@" --network "$n"; done
     podman run --detach --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} --cap-add NET_ADMIN \
+        --name {{app}} --hostname {{hostname}} "$@" --cap-add NET_ADMIN \
         --publish 80:80 \
         --publish 443:443 \
         --publish 443:443/udp \
