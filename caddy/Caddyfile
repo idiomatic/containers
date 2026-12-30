@@ -1,10 +1,10 @@
-*, http://* {
-    root * /usr/share/caddy
-    encode
-    file_server {
-        browse {
-            reveal_symlinks
-        }
-        hide .DS_Store ._.DS_Store @eaDir .*
-    }
+http:// {
+	root * /usr/share/caddy
+	encode
+	file_server {
+		browse {
+			reveal_symlinks
+		}
+		hide .DS_Store ._.DS_Store @eaDir .*
+	}
 }
