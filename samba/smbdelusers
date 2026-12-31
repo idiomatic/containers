@@ -2,7 +2,8 @@
 set -euf
 while IFS=: read -r user
 do
-    # Users re-added by readdusers have no Samba password until one is set.
+    # An account may have no Samba password yet.
     pdbedit -u "$user" >/dev/null 2>&1 && pdbedit -x -u "$user"
     deluser "$user"
+    sed -i "/^$user:/d" /var/lib/samba/users
 done

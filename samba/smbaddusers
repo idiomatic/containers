@@ -2,6 +2,7 @@
 set -euf
 while IFS=: read -r user uid password
 do
-    adduser -D -u "$uid" -G samba -s /bin/true -h "/tank/home/$user" -g "$user" "$user"
+    echo "$user:$uid" | tee -a /var/lib/samba/users | smbaccounts
+    install -d -m 2755 -o "$uid" -g samba "/tank/home/$user"
     printf '%s\n%s\n' "$password" "$password" | smbpasswd -s -a "$user"
 done

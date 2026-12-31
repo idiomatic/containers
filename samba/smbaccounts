@@ -1,0 +1,8 @@
+#!/bin/sh
+# Adds an account for each USER:UID line on stdin that has none, skipping lines it can't add.
+set -euf
+while IFS=: read -r user uid; do
+    id "$user" >/dev/null 2>&1 ||
+        adduser -D -H -u "$uid" -G samba -s /bin/true -h "/tank/home/$user" -g "$user" "$user" ||
+        echo "samba: can't add $user:$uid" >&2
+done

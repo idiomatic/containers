@@ -6,7 +6,6 @@ hostname := app
 config   := ""
 set dotenv-path := config
 set dotenv-override
-users    := file_stem(config) + ".users"
 networks := env("NETWORKS", "")
 
 pool := "tank"
@@ -29,6 +28,7 @@ setup: (mkdataset app) (mkdataset "home") (mkdataset "timemachine") (mkdataset "
     cp smb.conf "$(podman volume mount samba-config)"/
     mkdir -p "$(podman volume mount samba-var)"/private
     chmod og= "$(podman volume mount samba-var)"/private
+    touch "$(podman volume mount samba-var)"/users
 
 start: run
 
@@ -49,7 +49,7 @@ run:
         --tmpfs /tmpfs:size=4g,mode=1777 \
         {{image}}
 
-upgrade: build run readdusers
+upgrade: build run
 
 destroy: stop rmimage (rmvolume "samba-config") (rmvolume "samba-var") (rmdataset app)
 
@@ -95,17 +95,5 @@ listpdb *USER:
     @podman exec {{app}} pdbedit -Lw {{USER}}
 
 addpdb PDBLISTING:
-    #!/bin/sh
-    set -eu
-    echo "{{PDBLISTING}}" | while IFS=: read user uid rest
-    do
-        podman exec -i {{app}} adduser -D -u $uid -G samba -g $user $user
-    done
+    echo "{{PDBLISTING}}" | cut -d: -f1,2 | podman exec -i {{app}} sh -c 'tee -a /var/lib/samba/users | smbaccounts'
     echo "{{PDBLISTING}}" | podman exec -i {{app}} pdbedit -i smbpasswd -w
-
-readdusers:
-    #!/bin/sh
-    set -eu
-    while IFS=: read -r user uid; do
-        podman exec {{app}} adduser -D -u "$uid" -G samba -s /bin/true -h "/tank/home/$user" -g "$user" "$user"
-    done <{{users}}

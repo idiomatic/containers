@@ -15,9 +15,9 @@ EXPOSE 445
 
 # HEALTHCHECK ...
 
-COPY smbaddusers smbdelusers /usr/bin/
+COPY entrypoint.sh smbaccounts smbaddusers smbdelusers /usr/bin/
 
-ENTRYPOINT ["/usr/sbin/smbd", "--foreground", "--debug-stdout", "--debuglevel=1", "--no-process-group", "-F"]
+ENTRYPOINT ["entrypoint.sh"]
 
 VOLUME /etc/samba
 VOLUME /var/lib/samba

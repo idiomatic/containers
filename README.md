@@ -16,7 +16,7 @@ Podman containers for home servers at three sites, one per directory, each drive
   * **On ZFS:** where the pool `tank` exists, each volume binds a directory under `/tank`: the app's own in dataset `tank/APP`, shared ones in `tank/shared`, `tank/downloads`, and the like. `pool=NAME` picks another pool.
   * **Elsewhere:** podman's own volumes, of the same names.
 * **`run`:** starts the container, replacing a running one; it restarts on boot unless stopped. `start` is the same.
-* **`upgrade`:** `build`, then `run`; samba also re-adds its users.
+* **`upgrade`:** `build`, then `run`.
 * **`stop`:** removes the container; its data stays.
 * **`rmimage`:** removes the image.
 * **`destroy`:** `stop` and `rmimage`, then deletes the app's own data: its volumes, and on ZFS its dataset. It doesn't ask first, and leaves shared data alone. wireguard's removes its network.
@@ -30,7 +30,7 @@ Podman containers for home servers at three sites, one per directory, each drive
 * **caddy:** a web server that shows `/tank/shared` as browsable directory listings on ports 80 and 443, hiding macOS and Synology metadata files. Its [Caddyfile](caddy/Caddyfile) is copied into `caddy-config`; `reload` applies changes without a restart. Peer sites reach it through socat relays.
 * **emby:** the Emby media server, on ports 8096 (HTTP) and 8920 (HTTPS), with `/tank/shared` and `/tank/downloads` as its media.
 * **jellyfin:** the Jellyfin media server, on host port 8196 with discovery on UDP 7359, running as the user who starts it, with `/tank/shared` and `/tank/downloads` mounted read-only.
-* **samba:** an SMB file server, tuned for macOS clients, with home directories, a Time Machine share, and Shared, Downloads, and Review shares, on ports 139 and 445. Users listed in `siteN.users` (`USER:UID`) are re-added by `readdusers`; `adduser`, `deluser`, `listpdb`, and `addpdb` manage Samba accounts and passwords.
+* **samba:** an SMB file server, tuned for macOS clients, with home directories, a Time Machine share, and Shared, Downloads, and Review shares, on ports 139 and 445. Its users and their UIDs are listed in `/tank/samba/var/users` (`USER:UID`), which `adduser`, `deluser`, and `addpdb` maintain, and from which the container recreates their accounts each time it starts, logging lines it can't add and Samba users the file lacks. `adduser` also creates the user's home; `listpdb` lists Samba passwords.
 * **socat:** relays one TCP port from a container network to the LAN and peer sites; see [socat/README.md](socat/README.md).
 * **tinyproxy:** an HTTP proxy on port 8080 inside a VPN network, so a browser's traffic leaves through the provider; reached through a socat relay. `test PROXY` fetches the public address it exits from.
 * **transmission:** a BitTorrent client inside a VPN network, downloading into `/tank/downloads` (`incomplete`, then `complete`) and watching `transmission-watch` for torrent files. Its web UI, on port 9091, is reached through a socat relay.
