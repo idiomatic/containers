@@ -4,7 +4,6 @@ set dotenv-filename := "transmission.env"
 app      := "transmission"
 image    := app
 hostname := app
-# The VPN networks to join, from transmission.env, as example.env shows.
 networks := env("NETWORKS")
 port     := "9091"
 uid      := "1000"
@@ -50,8 +49,6 @@ mkvolume:
 
 start: run
 
-# Start it only on its VPN networks: the default network would give it a way
-# out around the tunnel.
 run:
     podman run --detach --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \

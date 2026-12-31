@@ -6,7 +6,6 @@ image    := "docker.io/vimagick/tinyproxy:latest"
 hostname := app
 # Clients use the relays' port, 8080; tinyproxy itself listens on 8888.
 port     := "8080"
-# The VPN networks to join, from tinyproxy.env, as example.env shows.
 networks := env("NETWORKS")
 
 [private]
@@ -22,8 +21,6 @@ setup:
 
 start: run
 
-# Start it only on its VPN networks: the default network would give it a way
-# out around the tunnel.
 run:
     podman run --detach --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \

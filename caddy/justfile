@@ -4,7 +4,6 @@ set dotenv-filename := "caddy.env"
 app      := "caddy"
 image    := "docker.io/library/caddy:latest"
 hostname := app
-# The site networks to join, from caddy.env, as example.env shows.
 networks := env("NETWORKS")
 
 zfsdir             := "/tank"
@@ -43,8 +42,6 @@ mkvolume:
 
 start: run
 
-# Start it on the default network, where its host ports lead, and on each site
-# network, where peer sites' relays reach it.
 run:
     podman run --detach --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
