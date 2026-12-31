@@ -70,13 +70,13 @@
 <line x1="335" y1="440" x2="877" y2="440" class="bus spaceward"/>
 <text x="339" y="432" class="t s b halo" text-anchor="start">spaceward 10.251.2.0/24</text>
 <line x1="335" y1="570" x2="1002" y2="570" class="bus lan"/>
-<text x="998" y="587" class="t s b halo" text-anchor="end">LAN 172.16.0.0/16</text>
+<text x="998" y="587" class="t s b halo" text-anchor="end">LAN 172.16.0.0/24</text>
 <line x1="1047" y1="180" x2="1574" y2="180" class="bus nordvpn"/>
 <text x="1051" y="197" class="t s b halo" text-anchor="start">nordvpn 10.253.3.0/24</text>
 <line x1="1167" y1="440" x2="1574" y2="440" class="bus spaceward"/>
 <text x="1570" y="432" class="t s b halo" text-anchor="end">spaceward 10.251.3.0/24</text>
 <line x1="1047" y1="570" x2="1574" y2="570" class="bus lan"/>
-<text x="1570" y="587" class="t s b halo" text-anchor="end">LAN 172.17.0.0/16</text>
+<text x="1570" y="587" class="t s b halo" text-anchor="end">LAN 172.17.0.0/24</text>
 <rect x="165" y="288" width="125" height="44" rx="5" class="box vivendi"/>
 <text x="227.5" y="306" class="t b" text-anchor="middle">wireguard</text>
 <text x="227.5" y="320" class="t s" text-anchor="middle">dials site 2</text>
@@ -204,6 +204,7 @@
 <text x="1350" y="173" class="t s halo" text-anchor="start">.10</text>
 <text x="1240" y="433" class="t s halo" text-anchor="start">.15</text>
 <text x="1463" y="454" class="t s halo" text-anchor="start">.11–14</text>
+<text x="1130" y="563" class="t s halo" text-anchor="start">.189</text>
 <path d="M98 326 L103 334 L93 334 Z M92 324 h12 v2 h-12 Z" class="arrow"/>
 <path d="M810 456 L815 464 L805 464 Z M804 454 h12 v2 h-12 Z" class="arrow"/>
 <path d="M1344 196 L1349 204 L1339 204 Z M1338 194 h12 v2 h-12 Z" class="arrow"/>
