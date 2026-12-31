@@ -51,8 +51,6 @@ mknet NETWORK:
     . ./{{NETWORK}}.env
     set -- --internal --opt isolate=strict --opt mtu=1420 --subnet "$SUBNET"
     if [ -n "${ADDRESS:-}" ]; then
-        # VPN connection: a default route through the tunnel, behind other
-        # networks' (metric 200), and no container DNS, which would resolve outside it.
         set -- "$@" --route "0.0.0.0/0,$TUNNEL_IP,200" --disable-dns
     else
         set -- "$@" --route "$NETWORK_SUBNET,$TUNNEL_IP"
@@ -66,13 +64,9 @@ run NETWORK:
     #!/bin/sh
     set -eu
     . ./{{NETWORK}}.env
-    # The modes need different settings, and NETWORK.env holds only its own.
     if [ -n "${ADDRESS:-}" ]; then
-        # No PORT or publish: nothing dials in to a VPN connection.
         set -- --env ADDRESS="$ADDRESS" --env DNS="$DNS"
     else
-        # Publish only to listen: a dialer needs no inbound port, since its
-        # keepalive holds its NAT mapping open for the replies.
         set -- --env NETWORK_SUBNET="$NETWORK_SUBNET" --env PORT="$PORT"
         [ -z "$PORT" ] || set -- "$@" --publish "$PORT:$PORT/udp"
     fi
