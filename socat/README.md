@@ -13,7 +13,7 @@ Relays one TCP port into a container network whose containers can't publish port
 
 | Variable | Example (site 2's transmission relay) | Meaning |
 |---|---|---|
-| `NETWORKS` | `mullvad:ip=10.252.2.11 vivendi:ip=10.250.2.11` | Networks to join, each with the relay's address: `TARGET`'s, and any whose peer sites reach `TARGET` through it |
+| `NETWORKS` | `mullvad:ip=10.252.2.11 walkabout:ip=10.250.2.11` | Networks to join, each with the relay's address: `TARGET`'s, and any whose peer sites reach `TARGET` through it |
 | `LISTEN` | `9091` | TCP port listened on in every network |
 | `PUBLISH` | `9091` | Host port for this site's LAN, unique on the host; empty if only peer sites connect |
 | `BIND` | empty; `10.88.255.11` at site 1 | Empty to listen everywhere; else the relay's address on the default network, the only one listened on, so only the LAN connects; unique on the host |

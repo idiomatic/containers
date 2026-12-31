@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1604 836" width="1604" height="836" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Three sites: vivendi joins sites 1 and 2, spaceward joins sites 2 and 3, each with site 2 as its hub, and sites 2 and 3 each have a VPN network">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1604 836" width="1604" height="836" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Three sites: walkabout joins sites 1 and 2, spaceward joins sites 2 and 3, each with site 2 as its hub, and sites 2 and 3 each have a VPN network">
 <style>
 .bg{fill:#fff}
 .site{fill:#f4f6f8;stroke:#a0aec0}
@@ -15,11 +15,11 @@
 .cloud{fill:#edf2f7;stroke-width:1.5}
 .lan{stroke:#718096}
 .dot.lan{fill:#718096}
-.vivendi{stroke:#2b6cb0}
+.walkabout{stroke:#2b6cb0}
 .spaceward{stroke:#2f855a}
 .mullvad{stroke:#c05621}
 .nordvpn{stroke:#6b46c1}
-.dot.vivendi{fill:#2b6cb0}
+.dot.walkabout{fill:#2b6cb0}
 .dot.spaceward{fill:#2f855a}
 .dot.mullvad{fill:#c05621}
 .dot.nordvpn{fill:#6b46c1}
@@ -34,11 +34,11 @@
 .arrow{fill:#a0aec0}
 .dot.lan{fill:#a0aec0}
 .cloud{fill:#2d3748}
-.vivendi{stroke:#63b3ed}
+.walkabout{stroke:#63b3ed}
 .spaceward{stroke:#68d391}
 .mullvad{stroke:#f6ad55}
 .nordvpn{stroke:#b794f4}
-.dot.vivendi{fill:#63b3ed}
+.dot.walkabout{fill:#63b3ed}
 .dot.spaceward{fill:#68d391}
 .dot.mullvad{fill:#f6ad55}
 .dot.nordvpn{fill:#b794f4}
@@ -59,14 +59,14 @@
 <text x="1511" y="48" class="t" text-anchor="middle">NordVPN → Internet</text>
 <line x1="290" y1="310" x2="330" y2="310" class="wg"/>
 <line x1="1002" y1="440" x2="1042" y2="440" class="wg"/>
-<line x1="35" y1="310" x2="165" y2="310" class="bus vivendi"/>
-<text x="39" y="302" class="t s b halo" text-anchor="start">vivendi 10.250.1.0/24</text>
+<line x1="35" y1="310" x2="180" y2="310" class="bus walkabout"/>
+<text x="39" y="302" class="t s b halo" text-anchor="start">walkabout 10.250.1.0/24</text>
 <line x1="35" y1="570" x2="285" y2="570" class="bus lan"/>
 <text x="281" y="587" class="t s b halo" text-anchor="end">LAN 192.168.1.0/24</text>
 <line x1="335" y1="180" x2="1002" y2="180" class="bus mullvad"/>
 <text x="339" y="197" class="t s b halo" text-anchor="start">mullvad 10.252.2.0/24</text>
-<line x1="455" y1="310" x2="1002" y2="310" class="bus vivendi"/>
-<text x="998" y="327" class="t s b halo" text-anchor="end">vivendi 10.250.2.0/24</text>
+<line x1="455" y1="310" x2="1002" y2="310" class="bus walkabout"/>
+<text x="998" y="327" class="t s b halo" text-anchor="end">walkabout 10.250.2.0/24</text>
 <line x1="335" y1="440" x2="877" y2="440" class="bus spaceward"/>
 <text x="339" y="432" class="t s b halo" text-anchor="start">spaceward 10.251.2.0/24</text>
 <line x1="335" y1="570" x2="1002" y2="570" class="bus lan"/>
@@ -77,20 +77,20 @@
 <text x="1570" y="432" class="t s b halo" text-anchor="end">spaceward 10.251.3.0/24</text>
 <line x1="1047" y1="570" x2="1574" y2="570" class="bus lan"/>
 <text x="1570" y="587" class="t s b halo" text-anchor="end">LAN 172.17.1.0/24</text>
-<rect x="165" y="288" width="125" height="44" rx="5" class="box vivendi"/>
-<text x="227.5" y="306" class="t b" text-anchor="middle">wireguard</text>
-<text x="227.5" y="320" class="t s" text-anchor="middle">dials site 2</text>
+<rect x="180" y="288" width="110" height="44" rx="5" class="box walkabout"/>
+<text x="235" y="306" class="t b" text-anchor="middle">wireguard</text>
+<text x="235" y="320" class="t s" text-anchor="middle">dials site 2</text>
 <line x1="98" y1="310" x2="98" y2="469" class="wire"/>
-<circle cx="98" cy="310" r="4.5" class="dot vivendi"/>
-<rect x="39" y="464" width="128" height="72" rx="5" class="box vivendi"/>
-<rect x="34" y="469" width="128" height="72" rx="5" class="box vivendi"/>
+<circle cx="98" cy="310" r="4.5" class="dot walkabout"/>
+<rect x="39" y="464" width="128" height="72" rx="5" class="box walkabout"/>
+<rect x="34" y="469" width="128" height="72" rx="5" class="box walkabout"/>
 <text x="98.0" y="487" class="t b" text-anchor="middle">socat</text>
 <text x="98.0" y="501" class="t s" text-anchor="middle">:445 :80 :443</text>
 <text x="98.0" y="515" class="t s" text-anchor="middle">:8080 :9091</text>
 <text x="98.0" y="529" class="t s" text-anchor="middle">→ site 2</text>
 <line x1="98" y1="541" x2="98" y2="570" class="wire"/>
 <circle cx="98" cy="570" r="4.5" class="dot lan"/>
-<rect x="330" y="288" width="125" height="44" rx="5" class="box vivendi"/>
+<rect x="330" y="288" width="125" height="44" rx="5" class="box walkabout"/>
 <text x="392.5" y="306" class="t b" text-anchor="middle">wireguard</text>
 <text x="392.5" y="320" class="t s" text-anchor="middle">hub, listens :51820</text>
 <rect x="877" y="418" width="125" height="44" rx="5" class="box spaceward"/>
@@ -114,20 +114,20 @@
 <text x="480.0" y="618" class="t b" text-anchor="middle">samba</text>
 <text x="480.0" y="632" class="t s" text-anchor="middle">:445</text>
 <line x1="480" y1="310" x2="480" y2="600" class="wire"/>
-<circle cx="480" cy="310" r="4.5" class="dot vivendi"/>
+<circle cx="480" cy="310" r="4.5" class="dot walkabout"/>
 <circle cx="480" cy="440" r="4.5" class="dot spaceward"/>
 <circle cx="480" cy="570" r="4.5" class="dot lan"/>
 <rect x="650" y="600" width="100" height="44" rx="5" class="box lan"/>
 <text x="700.0" y="618" class="t b" text-anchor="middle">caddy</text>
 <text x="700.0" y="632" class="t s" text-anchor="middle">:80 :443</text>
 <line x1="700" y1="310" x2="700" y2="600" class="wire"/>
-<circle cx="700" cy="310" r="4.5" class="dot vivendi"/>
+<circle cx="700" cy="310" r="4.5" class="dot walkabout"/>
 <circle cx="700" cy="440" r="4.5" class="dot spaceward"/>
 <circle cx="700" cy="570" r="4.5" class="dot lan"/>
 <line x1="590" y1="180" x2="590" y2="213" class="wire"/>
 <line x1="590" y1="276" x2="590" y2="570" class="wire"/>
 <circle cx="590" cy="180" r="4.5" class="dot mullvad"/>
-<circle cx="590" cy="310" r="4.5" class="dot vivendi"/>
+<circle cx="590" cy="310" r="4.5" class="dot walkabout"/>
 <circle cx="590" cy="440" r="4.5" class="dot spaceward"/>
 <rect x="531" y="213" width="128" height="58" rx="5" class="box mullvad"/>
 <rect x="526" y="218" width="128" height="58" rx="5" class="box mullvad"/>
@@ -186,7 +186,7 @@
 <text x="486" y="173" class="t s halo" text-anchor="start">.20</text>
 <text x="706" y="173" class="t s halo" text-anchor="start">.21</text>
 <text x="945" y="173" class="t s halo" text-anchor="start">.2</text>
-<text x="161" y="325" class="t s halo" text-anchor="end">.2</text>
+<text x="176" y="325" class="t s halo" text-anchor="end">.2</text>
 <text x="459" y="303" class="t s halo" text-anchor="start">.2</text>
 <text x="486" y="303" class="t s halo" text-anchor="start">.22</text>
 <text x="706" y="303" class="t s halo" text-anchor="start">.23</text>
@@ -211,8 +211,8 @@
 <path d="M1454 456 L1459 464 L1449 464 Z M1448 454 h12 v2 h-12 Z" class="arrow"/>
 <path d="M1234 554 L1239 546 L1229 546 Z M1228 554 h12 v2 h-12 Z" class="arrow"/>
 <path d="M590 196 L595 204 L585 204 Z M584 194 h12 v2 h-12 Z" class="arrow"/>
-<line x1="20" y1="752" x2="50" y2="752" class="bus vivendi"/>
-<text x="58" y="756" class="t" text-anchor="start">vivendi 10.250/16: sites 1 and 2</text>
+<line x1="20" y1="752" x2="50" y2="752" class="bus walkabout"/>
+<text x="58" y="756" class="t" text-anchor="start">walkabout 10.250/16: sites 1 and 2</text>
 <line x1="290" y1="752" x2="320" y2="752" class="bus spaceward"/>
 <text x="328" y="756" class="t" text-anchor="start">spaceward 10.251/16: sites 2 and 3</text>
 <line x1="560" y1="752" x2="590" y2="752" class="bus mullvad"/>
@@ -225,5 +225,5 @@
 <text x="1254" y="756" class="t" text-anchor="start">connections flow one way</text>
 <text x="20" y="786" class="t s" text-anchor="start">A dot attaches a container to a network; each box names its image and ports, and the number by a dot is its last octet on that network; a stacked box is one relay per port. Every wireguard network is</text>
 <text x="20" y="802" class="t s" text-anchor="start">--internal and isolate=strict, and no container forwards between its networks, so sites 1 and 3 reach site 2's apps, and site 2 site 3's NAS, but sites 1 and 3 don't reach each other.</text>
-<text x="20" y="818" class="t s" text-anchor="start">Site 2 is the hub of vivendi and spaceward: its tunnels listen on published UDP ports, and sites 1 and 3 dial them, so only site 2 needs a public address.</text>
+<text x="20" y="818" class="t s" text-anchor="start">Site 2 is the hub of walkabout and spaceward: its tunnels listen on published UDP ports, and sites 1 and 3 dial them, so only site 2 needs a public address.</text>
 </svg>

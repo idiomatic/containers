@@ -5,14 +5,14 @@ Connects one isolated container network over WireGuard; [socat](../socat/README.
 * **Site tunnel:** joins the network across sites.
 * **VPN connection:** sends its traffic out only through a provider (Mullvad).
 
-![Three sites: vivendi joins sites 1 and 2, spaceward sites 2 and 3, each with site 2 as its hub; sites 2 and 3 each have a VPN network](sites.svg)
+![Three sites: walkabout joins sites 1 and 2, spaceward sites 2 and 3, each with site 2 as its hub; sites 2 and 3 each have a VPN network](sites.svg)
 
 ## Usage
 
 Each command names its config, `siteN-NETWORK.env` by convention: `just config=FILE RECIPE…`; its peers file ends in `.peers`.
 
 * **Site tunnel:** one site, the hub, listens; the others dial it.
-  1. Write the config, as [example.env](example.env) does for `vivendi`'s hub.
+  1. Write the config, as [example.env](example.env) does for `walkabout`'s hub.
   2. `just config=FILE build key` makes the private key and prints the public key.
   3. Write the peers file: at the hub, a `[Peer]` per site with its key and subnet, as [example.peers](example.peers) does; elsewhere, the hub's key, `AllowedIPs` = `NETWORK_SUBNET`, `Endpoint`, and `PersistentKeepalive = 25`.
   4. `just config=FILE mknet run`, then `status`. A new site changes only the hub's peers file; rerun `run` there.
@@ -29,7 +29,7 @@ Each command names its config, `siteN-NETWORK.env` by convention: `just config=F
 
 | Variable | Mode | Example (site 2) | Meaning |
 |---|---|---|---|
-| `NETWORK` | both | `vivendi` | The container network; also names the tunnel's container and secret (`wireguard-NETWORK`) |
+| `NETWORK` | both | `walkabout` | The container network; also names the tunnel's container and secret (`wireguard-NETWORK`) |
 | `SUBNET` | both | `10.250.2.0/24` | This site's subnet |
 | `TUNNEL_IP` | both | `10.250.2.2` | The tunnel's address on `SUBNET` |
 | `NETWORK_SUBNET` | site tunnel | `10.250.0.0/16` | Every site's subnet, routed through the tunnel |
@@ -54,7 +54,7 @@ A container's last octet is the same in every network, by convention:
 | `.15` | nas relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.20` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | `NETWORKS` in its config ([example](../tinyproxy/example.env)) |
 | `.21` | transmission | `mullvad` | `NETWORKS` in its config ([example](../transmission/example.env)) |
-| `.22` | samba | site networks (`vivendi`, `spaceward`) | `NETWORKS` in its config ([example](../samba/example.env)) |
+| `.22` | samba | site networks (`walkabout`, `spaceward`) | `NETWORKS` in its config ([example](../samba/example.env)) |
 | `.23` | caddy | site networks | `NETWORKS` in its config ([example](../caddy/example.env)) |
 
 Apps take distinct octets, so none shadows another,[^agent-app-octets] each ending in its relay's digit.[^user-octet-sync] A relay's `BIND` is `10.88.255.N` on podman's default network, N its octet, far from podman's assignments from the bottom.[^agent-bind-255]
@@ -64,9 +64,9 @@ Apps take distinct octets, so none shadows another,[^agent-app-octets] each endi
 * **One tunnel per container:** each serves one network.
 * **Mode:** `ADDRESS`, set by `import`, makes a VPN connection; otherwise `NETWORK_SUBNET` makes a site tunnel.
 * **Config:** every value spelled out, unchecked; the peers file holds only public keys.
-* **Config files:** every site's, beside the justfile, named for site and purpose (`site1-vivendi.env`, `site3.env`), ignored by Git but for the examples; one checkout holds them all.[^user-config-locality] Without `config=`, only recipes needing none, such as `build`, run.[^user-config-var]
+* **Config files:** every site's, beside the justfile, named for site and purpose (`site1-walkabout.env`, `site3.env`), ignored by Git but for the examples; one checkout holds them all.[^user-config-locality] Without `config=`, only recipes needing none, such as `build`, run.[^user-config-var]
 * **Limit:** a variable the config omits, such as a site tunnel's `ADDRESS`, comes from the shell (`dotenv-override` covers only those it sets), so hosts shouldn't export these names.[^agent]
-* **Addressing:** a network is 10.N/16 (`vivendi` 10.250), a site 10.N.M.0/24 with M its number.
+* **Addressing:** a network is 10.N/16 (`walkabout` 10.250), a site 10.N.M.0/24 with M its number.
 * **Port:** UDP 51570 + N (51820 for 10.250), so a host's tunnels never collide.
 * **Network:** `--internal` (no default route, no NAT), `isolate=strict` (no traffic to other container networks), MTU 1420 (WireGuard's overhead).
 * **Hub:** one site per network listens; the others dial it with a 25 s keepalive, from behind NAT if need be, and reach each other through it. Only the hub needs a public address.
