@@ -6,6 +6,7 @@ Podman containers for home servers at three sites, one per directory, each drive
 
 * **Commands:** run in the container's directory as `just config=FILE RECIPE…`; `just` alone lists the recipes.
 * **Configs:** apps that join container networks (caddy, samba, tinyproxy, transmission, and every relay and tunnel) read a config such as `site2.env` beside the justfile, with `NETWORKS` naming the networks and addresses; [example.env](samba/example.env) shows one. Site configs are ignored by Git.
+* **No config:** caddy and samba run on podman's default network alone, reachable from the LAN but not from peer sites; tinyproxy and transmission refuse to run, so their traffic never bypasses the VPN.
 
 ## Common recipes
 

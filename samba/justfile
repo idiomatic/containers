@@ -7,7 +7,7 @@ config   := ""
 set dotenv-path := config
 set dotenv-override
 users    := file_stem(config) + ".users"
-networks := env("NETWORKS")
+networks := env("NETWORKS", "")
 
 pool := "tank"
 zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
