@@ -1,2 +1,2 @@
 *.env
-!transmission.env
+!example.env

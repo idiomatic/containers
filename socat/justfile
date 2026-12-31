@@ -5,19 +5,19 @@ image := app
 default:
     @just --list
 
-all RELAY: build (run RELAY)
+all CONFIG: build (run CONFIG)
 
 build:
     podman build --tag {{image}} .
 
-start RELAY: (run RELAY)
+start CONFIG: (run CONFIG)
 
-# Start relay RELAY from RELAY.env: listening on each of NETWORKS at its address,
+# Start the relay CONFIG.env describes: listening on each of NETWORKS at its address,
 # or only on BIND, and on host port PUBLISH unless it's empty, relaying to TARGET.
-run RELAY:
+run CONFIG:
     #!/bin/sh
     set -eu
-    . ./{{RELAY}}.env
+    . ./{{CONFIG}}.env
     # A relay for this site's LAN alone listens only on its fixed address on the
     # default network, where the host port leads, so peer sites can't connect.
     if [ -n "$BIND" ]; then set -- --network "podman:ip=$BIND"; else set -- --network podman; fi
@@ -25,21 +25,21 @@ run RELAY:
     # Only this site's LAN needs a host port; peer sites come in by their tunnel.
     [ -z "$PUBLISH" ] || set -- "$@" --publish "$PUBLISH:$LISTEN"
     podman run --detach --restart unless-stopped \
-        --name {{app}}-{{RELAY}} --hostname {{app}}-{{RELAY}} \
+        --name {{app}}-{{CONFIG}} --hostname {{app}}-{{CONFIG}} \
         "$@" \
         --env LISTEN="$LISTEN" --env TARGET="$TARGET" --env BIND="$BIND" \
         {{image}}
 
-upgrade RELAY:
-    -just stop {{RELAY}}
-    just build run {{RELAY}}
+upgrade CONFIG:
+    -just stop {{CONFIG}}
+    just build run {{CONFIG}}
 
-stop RELAY:
-    -podman stop {{app}}-{{RELAY}}
-    podman rm {{app}}-{{RELAY}}
+stop CONFIG:
+    -podman stop {{app}}-{{CONFIG}}
+    podman rm {{app}}-{{CONFIG}}
 
-destroy RELAY:
-    -just stop {{RELAY}}
+destroy CONFIG:
+    -just stop {{CONFIG}}
 
 rmimage:
     podman rmi {{image}}

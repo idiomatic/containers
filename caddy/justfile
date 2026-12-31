@@ -1,10 +1,6 @@
-set lazy
-set dotenv-filename := "caddy.env"
-
 app      := "caddy"
 image    := "docker.io/library/caddy:latest"
 hostname := app
-networks := env("NETWORKS")
 
 zfsdir             := "/tank"
 persistence        := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }
@@ -19,7 +15,7 @@ docroot := if persistence == "zfs" { zfsdir / "shared" } else { "shared" }
 default:
     @just --list
 
-all: build setup run
+all CONFIG: build setup (run CONFIG)
 
 build:
     podman pull {{image}}
@@ -40,12 +36,16 @@ mkvolume:
     cp Caddyfile $(podman volume mount {{config}})/
     podman volume create --ignore {{docroot}}
 
-start: run
+start CONFIG: (run CONFIG)
 
-run:
+run CONFIG:
+    #!/bin/sh
+    set -eu
+    . ./{{CONFIG}}.env
+    set -- --network podman
+    for n in $NETWORKS; do set -- "$@" --network "$n"; done
     podman run --detach --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} \
-        --network=podman {{prepend("--network=", networks)}} \
+        --name {{app}} --hostname {{hostname}} "$@" \
         --cap-add NET_ADMIN \
         --publish 80:80 \
         --publish 443:443 \
@@ -57,10 +57,10 @@ run:
 reload:
     podman exec {{app}} caddy reload --config /etc/caddy/Caddyfile
 
-upgrade:
+upgrade CONFIG:
     -just stop
     -just rmimage
-    just build run
+    just build run {{CONFIG}}
 
 destroy:
     -just stop

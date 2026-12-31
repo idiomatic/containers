@@ -1,10 +1,6 @@
-set lazy
-set dotenv-filename := "samba.env"
-
 app      := "samba"
 image    := app
 hostname := app
-networks := env("NETWORKS")
 
 #TODO more "zfs-y" switch
 zfsdir                 := "/tank"
@@ -30,7 +26,7 @@ review      := if persistence == "zfs" { zfsdir / "review"      } else { "review
 default:
     @just --list
 
-all: build setup run
+all CONFIG: build setup (run CONFIG)
 
 build:
     podman build --tag {{app}} .
@@ -61,12 +57,16 @@ mkvolume:
     podman volume create --ignore {{downloads}}
     podman volume create --ignore {{review}}
 
-start: run
+start CONFIG: (run CONFIG)
 
-run:
+run CONFIG:
+    #!/bin/sh
+    set -eu
+    . ./{{CONFIG}}.env
+    set -- --network podman
+    for n in $NETWORKS; do set -- "$@" --network "$n"; done
     podman run --detach --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} \
-        --network=podman {{prepend("--network=", networks)}} \
+        --name {{app}} --hostname {{hostname}} "$@" \
         --publish 139:139 \
         --publish 445:445 \
         --publish 137-138:137-138/udp \
@@ -80,10 +80,10 @@ run:
         --tmpfs /tmpfs:size=4g,mode=1777 \
         {{image}}
 
-upgrade:
+upgrade CONFIG:
     -just stop
     -just rmimage
-    just build run readdusers
+    just build run {{CONFIG}} readdusers
 
 destroy:
     -just stop

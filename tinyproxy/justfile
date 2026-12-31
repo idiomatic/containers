@@ -1,39 +1,39 @@
-set lazy
-set dotenv-filename := "tinyproxy.env"
-
 app      := "tinyproxy"
 image    := "docker.io/vimagick/tinyproxy:latest"
 hostname := app
 # Clients use the relays' port, 8080; tinyproxy itself listens on 8888.
 port     := "8080"
-networks := env("NETWORKS")
 
 [private]
 default:
     @just --list
 
-all: setup build run
+all CONFIG: setup build (run CONFIG)
 
 build:
     podman pull {{image}}
 
 setup:
 
-start: run
+start CONFIG: (run CONFIG)
 
-run:
+run CONFIG:
+    #!/bin/sh
+    set -eu
+    . ./{{CONFIG}}.env
+    set --
+    for n in $NETWORKS; do set -- "$@" --network "$n"; done
     podman run --detach --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} \
-        {{prepend("--network=", networks)}} \
+        --name {{app}} --hostname {{hostname}} "$@" \
         {{image}}
 
 test PROXY:
     podman run --rm docker.io/curlimages/curl -x http://{{PROXY}}:{{port}} -s https://ifconfig.io
 
-upgrade:
+upgrade CONFIG:
     -just stop
     -just rmimage
-    just build run
+    just build run {{CONFIG}}
 
 destroy:
     -just stop

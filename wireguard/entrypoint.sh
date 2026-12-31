@@ -1,5 +1,5 @@
 #!/bin/sh
-# Connect one container network over WireGuard, in the mode its NETWORK.env sets:
+# Connect one container network over WireGuard, in the mode its CONFIG.env sets:
 #   site tunnel (NETWORK_SUBNET): join it to the same network at other sites;
 #   VPN connection (ADDRESS): send all its traffic out through a provider,
 #   with no other way out.

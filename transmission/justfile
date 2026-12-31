@@ -1,10 +1,6 @@
-set lazy
-set dotenv-filename := "transmission.env"
-
 app      := "transmission"
 image    := app
 hostname := app
-networks := env("NETWORKS")
 port     := "9091"
 uid      := "1000"
 gid      := "1000"
@@ -23,7 +19,7 @@ downloads := if persistence == "zfs" { zfsdir / "downloads"    } else { "downloa
 default:
     @just --list
 
-all: build setup run
+all CONFIG: build setup (run CONFIG)
 
 build:
     podman build --tag {{app}} .
@@ -47,22 +43,26 @@ mkvolume:
     podman volume create --uid {{uid}} --gid {{gid}} {{watch}}
     podman volume create --ignore {{downloads}}
 
-start: run
+start CONFIG: (run CONFIG)
 
-run:
+run CONFIG:
+    #!/bin/sh
+    set -eu
+    . ./{{CONFIG}}.env
+    set --
+    for n in $NETWORKS; do set -- "$@" --network "$n"; done
     podman run --detach --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} \
-        {{prepend("--network=", networks)}} \
+        --name {{app}} --hostname {{hostname}} "$@" \
         --volume {{config}}:/config:Z \
         --volume {{watch}}:/watch:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
         --volume {{downloads}}:/downloads:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
         {{image}}
-    @echo "reach its web UI through a socat relay to port {{port}} at {{networks}}"
+    echo "reach its web UI through a socat relay to port {{port}} at $NETWORKS"
 
-upgrade:
+upgrade CONFIG:
     -just stop
     -just rmimage
-    just build run
+    just build run {{CONFIG}}
 
 destroy:
     -just stop

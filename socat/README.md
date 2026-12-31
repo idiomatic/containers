@@ -4,12 +4,12 @@ Relays one TCP port into a container network whose containers can't publish port
 
 ## Usage
 
-1. **Config:** write `RELAY.env`, as [transmission.env](transmission.env) does for site 2's transmission relay: the networks to join, each with the relay's address on it (`NETWORKS`, as `vivendi:ip=10.250.2.11`), the port (`LISTEN`), the host port for this site's LAN (`PUBLISH`), the address to listen on if only the LAN connects (`BIND`), and the address to reach (`TARGET`, here or at a peer site).
-2. **Run:** `just build run RELAY`.
+1. **Config:** write `CONFIG.env`, named `siteN-RELAY` by convention (`site2-transmission.env`), as [example.env](example.env) does for site 2's transmission relay: the networks to join, each with the relay's address on it (`NETWORKS`, as `vivendi:ip=10.250.2.11`), the port (`LISTEN`), the host port for this site's LAN (`PUBLISH`), the address to listen on if only the LAN connects (`BIND`), and the address to reach (`TARGET`, here or at a peer site).
+2. **Run:** `just build run CONFIG`, as `socat-CONFIG`.
 
 ## Config
 
-`RELAY.env` holds these, passed to the runtime and socat as written.
+`CONFIG.env` holds these, passed to the runtime and socat as written.
 
 | Variable | Example (site 2's transmission relay) | Meaning |
 |---|---|---|
@@ -32,5 +32,5 @@ Relays one TCP port into a container network whose containers can't publish port
 * **Limit:** a relay without `BIND` listens on every network it joins, `TARGET`'s included, so site 2's tinyproxy and transmission relays accept connections on `mullvad`, where only their targets live; harmless, so [sites.svg](../wireguard/sites.svg)'s diode on that wire shows the way relayed connections go, not a refusal.
 * **Limit:** `BIND` with an empty `PUBLISH` reaches nothing.
 * **Replies:** each reply leaves by the route to its client: a peer site's through its network's tunnel, a LAN client's by the default network, whose default route outranks a VPN network's (metric 200).
-* **TCP only:** UDP, when needed, would be socat's `UDP-LISTEN` and `UDP` addresses and a `/udp` publish, from the same `RELAY.env`.
-* **Tested:** with [wireguard](../wireguard/README.md)'s VM tests: one relay on three networks served the LAN and a peer site. `BIND`, in an Alpine 3.24 VM (podman 5.8) with a second VM as the LAN client: the LAN reached a `BIND` relay through its host port, and a container dialing its wireguard address was refused, while a relay without `BIND` served both.
+* **TCP only:** UDP, when needed, would be socat's `UDP-LISTEN` and `UDP` addresses and a `/udp` publish, from the same `CONFIG.env`.
+* **Tested:** with [wireguard](../wireguard/README.md)'s VM tests: one relay on three networks served the LAN and a peer site. `BIND`, in Alpine 3.24 VMs (podman 5.8) with a second VM as the LAN client: the LAN reached a `BIND` relay through its host port, and a container dialing its wireguard address was refused, while a relay without `BIND` served both; again in Alpine 3.25.1 (podman 6.2.1), the LAN reaching a `BIND` relay through its host port.

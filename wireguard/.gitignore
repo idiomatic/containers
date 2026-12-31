@@ -1,5 +1,5 @@
 *.conf
 *.env
-!vivendi.env
+!example.env
 *.peers
-!vivendi.peers
+!example.peers

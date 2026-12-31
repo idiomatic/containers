@@ -9,26 +9,27 @@ Connects one isolated container network over WireGuard, as a site tunnel or a VP
 
 ## Usage
 
-With `NETWORK` the network's name, on each host:
+With `CONFIG` a config's name, `siteN-NETWORK` by convention (`site1-vivendi`), on each host:
 
 * **Site tunnel, at every site:** one site, the hub, listens; the others dial it.
-  1. Write `NETWORK.env`, as [vivendi.env](vivendi.env) does at site 2, the hub: this site's `SUBNET` and `TUNNEL_IP`, the whole network's `NETWORK_SUBNET`, and, at the hub only, `PORT`.
-  2. `just build key NETWORK` makes the private key as podman secret `wireguard-NETWORK` and prints the public key.
-  3. Write `NETWORK.peers`: at the hub, a `[Peer]` for each other site, with its key and subnet, as [vivendi.peers](vivendi.peers) does; at another site, one for the hub, with its key, `NETWORK_SUBNET` as `AllowedIPs`, its host and port as `Endpoint`, and `PersistentKeepalive = 25`.
-  4. `just mknet NETWORK run NETWORK`; `just status NETWORK` shows the tunnel. Adding a site changes only the hub's `NETWORK.peers`, then `just stop NETWORK run NETWORK` there.
+  1. Write `CONFIG.env`, as [example.env](example.env) does for `vivendi` at site 2, the hub: the network's name `NETWORK`, this site's `SUBNET` and `TUNNEL_IP`, the whole network's `NETWORK_SUBNET`, and, at the hub only, `PORT`.
+  2. `just build key CONFIG` makes the private key as podman secret `wireguard-NETWORK` and prints the public key.
+  3. Write `CONFIG.peers`: at the hub, a `[Peer]` for each other site, with its key and subnet, as [example.peers](example.peers) does; at another site, one for the hub, with its key, `NETWORK_SUBNET` as `AllowedIPs`, its host and port as `Endpoint`, and `PersistentKeepalive = 25`.
+  4. `just mknet CONFIG run CONFIG`; `just status CONFIG` shows the tunnel. Adding a site changes only the hub's `CONFIG.peers`, then `just stop CONFIG run CONFIG` there.
 * **VPN connection:**
-  1. `just build import mullvad se-sto-wg-011.conf 10.252.2.0/24 10.252.2.2` puts the provider's private key in the secret, and writes `mullvad.env` anew, with this site's `SUBNET` and `TUNNEL_IP` as given and the provider's address and DNS, and `mullvad.peers`, with the provider as the one peer.
-  2. `just mknet mullvad run mullvad`; `just test mullvad` prints the provider's address, not this host's.
+  1. `just build import site2-mullvad mullvad se-sto-wg-011.conf 10.252.2.0/24 10.252.2.2` puts the provider's private key in the secret, and writes `site2-mullvad.env` anew, with the network's name and this site's `SUBNET` and `TUNNEL_IP` as given and the provider's address and DNS, and `site2-mullvad.peers`, with the provider as the one peer.
+  2. `just mknet site2-mullvad run site2-mullvad`; `just test site2-mullvad` prints the provider's address, not this host's.
 * **Apps:** attach at their last octet in [Addresses](#addresses) on this site's subnet.
 * **Outside access:** one [socat](../socat/README.md) relay per app port, for example `NETWORKS="mullvad:ip=10.252.2.10"`, `LISTEN=8080`, `PUBLISH=8080`, `TARGET=10.252.2.20:8888` for tinyproxy at site 2.
 * **Shared by several sites:** an app on a site network joins each network that needs it, at the same host part on each (samba `10.250.2.22` and `10.251.2.22`); an app on a VPN network stays there, since a site network would give it the container network's DNS outside the tunnel, and one relay serves it to every network, for example `NETWORKS="mullvad:ip=10.252.2.11 vivendi:ip=10.250.2.11 spaceward:ip=10.251.2.11"`. Either way the networks stay apart: neither forwards between them.
 
 ## Config
 
-`NETWORK.env` holds these, passed to the runtime and the tunnel as written; a VPN connection's comes from `import`. `NETWORK.peers` holds the peers in WireGuard's own `[Peer]` format (`PublicKey`, `AllowedIPs`, `Endpoint`, `PersistentKeepalive`), which the tunnel loads with `wg addconf`.
+`CONFIG.env` holds these, passed to the runtime and the tunnel as written; a VPN connection's comes from `import`. `CONFIG.peers` holds the peers in WireGuard's own `[Peer]` format (`PublicKey`, `AllowedIPs`, `Endpoint`, `PersistentKeepalive`), which the tunnel loads with `wg addconf`.
 
 | Variable | Mode | Example (site 2) | Meaning |
 |---|---|---|---|
+| `NETWORK` | both | `vivendi` | The container network's name, which also names the tunnel's container and its key's secret (`wireguard-NETWORK`) |
 | `SUBNET` | both | `10.250.2.0/24` | This site's subnet of the network |
 | `TUNNEL_IP` | both | `10.250.2.2` | The tunnel's address on `SUBNET`; `.1` is the host's bridge |
 | `NETWORK_SUBNET` | site tunnel | `10.250.0.0/16` | Every site's subnet together, routed through the tunnel |
@@ -51,10 +52,10 @@ Each container takes the same last octet in every network it joins; these are co
 | `.13` | caddy-http relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.14` | caddy-https relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.15` | nas relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.20` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | `NETWORKS` in [tinyproxy.env](../tinyproxy/tinyproxy.env) |
-| `.21` | transmission | `mullvad` | `NETWORKS` in [transmission.env](../transmission/transmission.env) |
-| `.22` | samba | site networks (`vivendi`, `spaceward`) | `NETWORKS` in [samba.env](../samba/samba.env) |
-| `.23` | caddy | site networks | `NETWORKS` in [caddy.env](../caddy/caddy.env) |
+| `.20` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | `NETWORKS` in its `CONFIG.env`, as [example.env](../tinyproxy/example.env) shows |
+| `.21` | transmission | `mullvad` | `NETWORKS` in its `CONFIG.env`, as [example.env](../transmission/example.env) shows |
+| `.22` | samba | site networks (`vivendi`, `spaceward`) | `NETWORKS` in its `CONFIG.env`, as [example.env](../samba/example.env) shows |
+| `.23` | caddy | site networks | `NETWORKS` in its `CONFIG.env`, as [example.env](../caddy/example.env) shows |
 
 Apps take distinct octets, so one never shadows another when they share a network,[^agent-app-octets] and each app's last digit is its relay's: tinyproxy `.20` behind relay `.10`, through caddy `.23` behind `.13` (its second relay, `.14`, and the NAS's, `.15`, which relays a LAN device, have no app to match).[^user-octet-sync] On the default network (podman's `10.88.0.0/16`), a relay's `BIND` is `10.88.255.N`, N its octet above: podman assigns addresses there from the bottom, so the top /24 is the least likely to collide.[^agent-bind-255]
 
@@ -62,7 +63,8 @@ Apps take distinct octets, so one never shadows another when they share a networ
 
 * **One tunnel per container:** each instance serves one network; a host runs as many as it has networks.
 * **Mode:** `ADDRESS` (the provider's address for this end, set by `import`) makes it a VPN connection; otherwise `NETWORK_SUBNET` makes it a site tunnel.
-* **Config:** `NETWORK.env` and `NETWORK.peers` spell out every value, which the justfile passes to the runtime and WireGuard as is, unchecked and underived; the peers file holds only public keys.
+* **Config:** `CONFIG.env` and `CONFIG.peers` spell out every value, which the justfile passes to the runtime and WireGuard as is, unchecked and underived; the peers file holds only public keys.
+* **Config files:** every site's sit beside the justfile that reads them, named for the site and what they configure (`site1-vivendi.env`, `site3.env` for an app), and Git ignores all but `example.env` and `example.peers`; a recipe reads only the one it's named, so one checkout holds every site's, and a host uses its own by name.[^user-config-locality]
 * **Addressing:** by convention, each network has a 10.N/16 (`vivendi` 10.250, `spaceward` 10.251, `mullvad` 10.252), each site a 10.N.M.0/24 of it with M the site's number in every network (site 2 is `10.250.2.0/24` and `10.251.2.0/24`), and the tunnel `.2`, since `.1` is the host's bridge.
 * **Port:** by convention, a site tunnel listens on UDP 51570 + N (51820 for 10.250), so a host's tunnels never collide.
 * **Network:** `--internal` (no default route, no NAT), `isolate=strict` (no traffic to other container networks), and MTU 1420 (WireGuard's overhead).
@@ -84,9 +86,10 @@ Apps take distinct octets, so one never shadows another when they share a networ
 * **Limit:** IPv4 only; `import` drops the provider's IPv6 address and DNS.
 * **Limit:** no inbound ports through the provider (Mullvad offers none), so transmission's peer port stays closed.
 * **Needs:** WireGuard in the host kernel, netavark 1.8+ (`isolate=strict`), and podman 4.7+ (`--route`).
-* **Tested:** in three Alpine 3.24 VMs (podman 5.8, netavark 1.17 with iptables): a site tunnel, relays from the LAN and between sites, and a VPN connection to a stand-in provider, including its kill switch (provider or tunnel down) and DNS redirection; not against Mullvad itself.
+* **Tested:** in Alpine 3.25.1 VMs (podman 6.2.1, netavark 2.1.0, just 1.59.0): a hub and a dialing site, relays from the LAN and between sites, samba through a relay, and a VPN connection to a stand-in provider with DNS redirection; earlier, in Alpine 3.24 (podman 5.8), three sites through a hub, re-dial, and the kill switch (provider or tunnel down); not against Mullvad itself.
 
 [^user-relay-10]: The user's choice, 2026-12-30: relays from `.10`, leaving `.3`–`.9` for more tunnels, each relayed port at the same octet at every site.
 [^agent-app-octets]: Suggested by an agent, 2026-12-30, when samba and caddy moved from `.10` and `.11`, which tinyproxy and transmission hold, to `.12` and `.13`.
 [^agent-bind-255]: Suggested by an agent, 2026-12-30, with no source.
 [^user-octet-sync]: The user's choice, 2026-12-30: relays in the apps' order, with matching last digits; the agent moved the apps from `.10`–`.13` to `.13`–`.16` to allow it, and to `.20`–`.23` when relays moved to `.10`.
+[^user-config-locality]: The user's choice, 2026-12-30: each site's config beside the code it configures, with no `local/` directory and no site setting in the justfiles.
