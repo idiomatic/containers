@@ -48,7 +48,7 @@ mkzfs:
 
 mkvolume:
     podman volume create {{confdir}}
-    podman cp settings.json {{confdir}}:/
+    cp settings.json $(podman volume mount {{confdir}})/
     podman volume create --uid {{uid}} --gid {{gid}} {{watch}}
     podman volume create --ignore {{downloads}}
 

@@ -28,7 +28,7 @@ mkzfs:
 
 mkvolume:
     podman volume create {{services}}
-    podman cp samba.service {{services}}:/
+    cp samba.service $(podman volume mount {{services}})/
 
 start: run
 
