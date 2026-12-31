@@ -1,21 +1,7 @@
-# vivendi.peers at site 2, the hub: one [Peer] per site that dials it, with
-# its public key, printed by its `just key vivendi`, and its subnet.
 [Peer]
-# site 1
 PublicKey = CHANGEME
 AllowedIPs = 10.250.1.0/24
 
 [Peer]
-# site 3
 PublicKey = CHANGEME
 AllowedIPs = 10.250.3.0/24
-
-# vivendi.peers at site 1 or 3 holds only the hub, which reaches every other
-# site, and dials it:
-#
-# [Peer]
-# # site 2, the hub
-# PublicKey = CHANGEME
-# AllowedIPs = 10.250.0.0/16
-# Endpoint = 203.0.113.2:51820
-# PersistentKeepalive = 25
