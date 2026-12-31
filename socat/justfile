@@ -1,23 +1,28 @@
-app   := "socat"
-image := app
+set lazy
+
+app    := "socat"
+image  := app
+config := ""
+set dotenv-path := config
+set dotenv-override
+name   := app + "-" + file_stem(config)
 
 [private]
 default:
     @just --list
 
-all CONFIG: build (run CONFIG)
+all: build run
 
 build:
     podman build --tag {{image}} .
 
-start CONFIG: (run CONFIG)
+start: run
 
-# Start the relay CONFIG.env describes: listening on each of NETWORKS at its address,
+# Start the relay the config describes: listening on each of NETWORKS at its address,
 # or only on BIND, and on host port PUBLISH unless it's empty, relaying to TARGET.
-run CONFIG:
+run:
     #!/bin/sh
     set -eu
-    . ./{{CONFIG}}.env
     # A relay for this site's LAN alone listens only on its fixed address on the
     # default network, where the host port leads, so peer sites can't connect.
     if [ -n "$BIND" ]; then set -- --network "podman:ip=$BIND"; else set -- --network podman; fi
@@ -25,21 +30,21 @@ run CONFIG:
     # Only this site's LAN needs a host port; peer sites come in by their tunnel.
     [ -z "$PUBLISH" ] || set -- "$@" --publish "$PUBLISH:$LISTEN"
     podman run --detach --restart unless-stopped \
-        --name {{app}}-{{CONFIG}} --hostname {{app}}-{{CONFIG}} \
+        --name {{name}} --hostname {{name}} \
         "$@" \
         --env LISTEN="$LISTEN" --env TARGET="$TARGET" --env BIND="$BIND" \
         {{image}}
 
-upgrade CONFIG:
-    -just stop {{CONFIG}}
-    just build run {{CONFIG}}
+upgrade:
+    -just config={{config}} stop
+    just config={{config}} build run
 
-stop CONFIG:
-    -podman stop {{app}}-{{CONFIG}}
-    podman rm {{app}}-{{CONFIG}}
+stop:
+    -podman stop {{name}}
+    podman rm {{name}}
 
-destroy CONFIG:
-    -just stop {{CONFIG}}
+destroy:
+    -just config={{config}} stop
 
 rmimage:
     podman rmi {{image}}

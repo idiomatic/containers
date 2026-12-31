@@ -1,6 +1,12 @@
+set lazy
+
 app      := "caddy"
 image    := "docker.io/library/caddy:latest"
 hostname := app
+config   := ""
+set dotenv-path := config
+set dotenv-override
+networks := env("NETWORKS")
 
 zfsdir             := "/tank"
 persistence        := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }
@@ -8,14 +14,14 @@ zfspool            := "tank"
 zfsdataset-app     := zfspool / app
 zfsdataset-shared  := zfspool / "shared"
 
-config  := if persistence == "zfs" { zfsdir / app      } else { app + "-config" }
+confdir := if persistence == "zfs" { zfsdir / app      } else { app + "-config" }
 docroot := if persistence == "zfs" { zfsdir / "shared" } else { "shared" }
 
 [private]
 default:
     @just --list
 
-all CONFIG: build setup (run CONFIG)
+all: build setup run
 
 build:
     podman pull {{image}}
@@ -27,40 +33,36 @@ mkpersistence:
 
 mkzfs:
     zfs create {{zfsdataset-app}}
-    mkdir -p {{config}}
-    cp Caddyfile {{config}}/
+    mkdir -p {{confdir}}
+    cp Caddyfile {{confdir}}/
     zfs list {{zfsdataset-shared}} > /dev/null || zfs create {{zfsdataset-shared}}
 
 mkvolume:
-    podman volume create {{config}}
-    cp Caddyfile $(podman volume mount {{config}})/
+    podman volume create {{confdir}}
+    cp Caddyfile $(podman volume mount {{confdir}})/
     podman volume create --ignore {{docroot}}
 
-start CONFIG: (run CONFIG)
+start: run
 
-run CONFIG:
-    #!/bin/sh
-    set -eu
-    . ./{{CONFIG}}.env
-    set -- --network podman
-    for n in $NETWORKS; do set -- "$@" --network "$n"; done
+run:
     podman run --detach --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} "$@" \
+        --name {{app}} --hostname {{hostname}} \
+        --network=podman {{prepend("--network=", networks)}} \
         --cap-add NET_ADMIN \
         --publish 80:80 \
         --publish 443:443 \
         --publish 443:443/udp \
-        --volume {{config}}:/etc/caddy \
+        --volume {{confdir}}:/etc/caddy \
         --volume {{docroot}}:/usr/share/{{app}} \
         {{image}}
 
 reload:
     podman exec {{app}} caddy reload --config /etc/caddy/Caddyfile
 
-upgrade CONFIG:
+upgrade:
     -just stop
     -just rmimage
-    just build run {{CONFIG}}
+    just config={{config}} build run
 
 destroy:
     -just stop
@@ -82,5 +84,5 @@ rmzfs:
     #false && zfs list {{zfsdataset-shared}} > /dev/null && zfs destroy {{zfsdataset-shared}}
 
 rmvolume:
-    podman volume rm {{config}}
+    podman volume rm {{confdir}}
     #false && podman volume rm --ignore {{docroot}}

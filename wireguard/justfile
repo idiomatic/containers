@@ -1,21 +1,26 @@
-app   := "wireguard"
-image := app
+set lazy
+
+app    := "wireguard"
+image  := app
+config := ""
+set dotenv-path := config
+set dotenv-override
+peers  := file_stem(config) + ".peers"
 
 [private]
 default:
     @just --list
 
-# Build the image, make CONFIG's network, and start its tunnel; run key or import first.
-all CONFIG: build (mknet CONFIG) (run CONFIG)
+# Build the image, make the config's network, and start its tunnel; run key or import first.
+all: build mknet run
 
 build:
     podman build --tag {{image}} .
 
-# Site tunnel: make the private key of CONFIG's network as a podman secret, and print its public key for the peers.
-key CONFIG:
+# Site tunnel: make the private key of the config's network as a podman secret, and print its public key for the peers.
+key:
     #!/bin/sh
     set -eu
-    . ./{{CONFIG}}.env
     podman secret exists {{app}}-$NETWORK && { echo "{{app}}-$NETWORK exists"; exit 0; }
     key=$(podman run --rm --entrypoint wg {{image}} genkey)
     printf '%s' "$key" | podman secret create {{app}}-$NETWORK - >/dev/null
@@ -23,34 +28,33 @@ key CONFIG:
     printf '%s' "$key" | podman run --rm -i --entrypoint wg {{image}} pubkey
 
 # VPN connection: import a provider's wg-quick FILE, its private key into a podman
-# secret, its address and DNS into a new CONFIG.env, beside NETWORK, this site's
-# SUBNET, and the tunnel's TUNNEL_IP on it, and its peer into a new CONFIG.peers.
-import CONFIG NETWORK FILE SUBNET TUNNEL_IP:
+# secret, its address and DNS into a new config, beside NETWORK, this site's
+# SUBNET, and the tunnel's TUNNEL_IP on it, and its peer into a new peers file.
+import NETWORK FILE SUBNET TUNNEL_IP:
     #!/bin/sh
     set -eu
     get() { sed -n "/^[[:space:]]*$1[[:space:]]*=/{s/^[^=]*=[[:space:]]*//p;q;}" "{{FILE}}"; }
     first_v4() { tr ',' '\n' | tr -d ' ' | grep -m1 '\.'; }
     get PrivateKey | podman secret create --replace {{app}}-{{NETWORK}} - >/dev/null
-    cat >{{CONFIG}}.env <<EOF
+    cat >{{config}} <<EOF
     NETWORK={{NETWORK}}
     SUBNET={{SUBNET}}
     TUNNEL_IP={{TUNNEL_IP}}
     ADDRESS=$(get Address | first_v4)
     DNS=$(get DNS | first_v4)
     EOF
-    cat >{{CONFIG}}.peers <<EOF
+    cat >{{peers}} <<EOF
     [Peer]
     PublicKey = $(get PublicKey)
     AllowedIPs = 0.0.0.0/0
     Endpoint = $(get Endpoint)
     EOF
-    echo "imported {{FILE}} as {{CONFIG}}.env and {{CONFIG}}.peers"
+    echo "imported {{FILE}} as {{config}} and {{peers}}"
 
-# Make CONFIG's isolated container network on this site's SUBNET.
-mknet CONFIG:
+# Make the config's isolated container network on this site's SUBNET.
+mknet:
     #!/bin/sh
     set -eu
-    . ./{{CONFIG}}.env
     set -- --internal --opt isolate=strict --opt mtu=1420 --subnet "$SUBNET"
     if [ -n "${ADDRESS:-}" ]; then
         set -- "$@" --route "0.0.0.0/0,$TUNNEL_IP,200" --disable-dns
@@ -59,13 +63,12 @@ mknet CONFIG:
     fi
     podman network create "$@" "$NETWORK"
 
-start CONFIG: (run CONFIG)
+start: run
 
-# Start CONFIG's tunnel with CONFIG.peers; a site tunnel with a PORT publishes it.
-run CONFIG:
+# Start the config's tunnel with its peers file; a site tunnel with a PORT publishes it.
+run:
     #!/bin/sh
     set -eu
-    . ./{{CONFIG}}.env
     if [ -n "${ADDRESS:-}" ]; then
         set -- --env ADDRESS="$ADDRESS" --env DNS="$DNS"
     else
@@ -80,41 +83,29 @@ run CONFIG:
         --network podman \
         --network "$NETWORK:ip=$TUNNEL_IP,interface_name=net0" \
         --secret {{app}}-$NETWORK,target=wg-key,mode=0400 \
-        --volume ./{{CONFIG}}.peers:/etc/wireguard/peers.conf:ro,Z \
+        --volume ./{{peers}}:/etc/wireguard/peers.conf:ro,Z \
         "$@" {{image}}
 
-status CONFIG:
-    #!/bin/sh
-    set -eu
-    . ./{{CONFIG}}.env
+status:
     podman exec {{app}}-$NETWORK wg show wg0
 
-# VPN connection: print the address the Internet sees from CONFIG's network, the provider's.
-test CONFIG:
-    #!/bin/sh
-    set -eu
-    . ./{{CONFIG}}.env
+# VPN connection: print the address the Internet sees from the config's network, the provider's.
+test:
     podman run --rm --network "$NETWORK" docker.io/curlimages/curl -s https://ifconfig.io
 
-upgrade CONFIG:
-    -just stop {{CONFIG}}
-    just build run {{CONFIG}}
+upgrade:
+    -just config={{config}} stop
+    just config={{config}} build run
 
-stop CONFIG:
-    #!/bin/sh
-    set -eu
-    . ./{{CONFIG}}.env
-    podman stop {{app}}-$NETWORK || true
+stop:
+    -podman stop {{app}}-$NETWORK
     podman rm {{app}}-$NETWORK
 
-# Remove the tunnel, network, and key of CONFIG's network.
-destroy CONFIG:
-    #!/bin/sh
-    set -eu
-    . ./{{CONFIG}}.env
-    just stop {{CONFIG}} || true
-    podman network rm "$NETWORK" || true
-    podman secret rm {{app}}-$NETWORK || true
+# Remove the tunnel, network, and key of the config's network.
+destroy:
+    -just config={{config}} stop
+    -podman network rm "$NETWORK"
+    -podman secret rm {{app}}-$NETWORK
 
 rmimage:
     podman rmi {{image}}
