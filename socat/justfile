@@ -32,8 +32,7 @@ run:
     podman run --detach --restart unless-stopped \
         --name {{name}} --hostname {{name}} \
         "$@" \
-        --env LISTEN="$LISTEN" --env TARGET="$TARGET" --env BIND="$BIND" \
-        {{image}}
+        {{image}} "TCP-LISTEN:$LISTEN,fork,reuseaddr${BIND:+,bind=$BIND}" "TCP:$TARGET"
 
 upgrade:
     -just config={{config}} stop

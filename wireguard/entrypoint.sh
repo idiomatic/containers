@@ -11,15 +11,6 @@ set -eu
 KEY=/run/secrets/wg-key
 PEERS=/etc/wireguard/peers.conf
 MARK=51820
-[ -r "$KEY" ] || { echo "no private key at $KEY" >&2; exit 1; }
-[ -r "$PEERS" ] || { echo "no peers at $PEERS" >&2; exit 1; }
-ip link show net0 >/dev/null || { echo "no net0: attach the network with interface_name=net0" >&2; exit 1; }
-if [ -n "${ADDRESS:-}" ]; then
-	: "${DNS:?a VPN connection resolves through its provider}"
-elif [ -z "${NETWORK_SUBNET:-}" ]; then
-	echo "set NETWORK_SUBNET (a site tunnel) or ADDRESS (a VPN connection)" >&2
-	exit 1
-fi
 
 set -- private-key "$KEY"
 [ -n "${PORT:-}" ] && set -- "$@" listen-port "$PORT"

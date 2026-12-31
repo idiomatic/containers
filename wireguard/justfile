@@ -69,12 +69,8 @@ start: run
 run:
     #!/bin/sh
     set -eu
-    if [ -n "${ADDRESS:-}" ]; then
-        set -- --env ADDRESS="$ADDRESS" --env DNS="$DNS"
-    else
-        set -- --env NETWORK_SUBNET="$NETWORK_SUBNET" --env PORT="$PORT"
-        [ -z "$PORT" ] || set -- "$@" --publish "$PORT:$PORT/udp"
-    fi
+    set --
+    [ -z "${PORT:-}" ] || set -- --publish "$PORT:$PORT/udp"
     podman run --detach --restart unless-stopped --init \
         --name {{app}}-$NETWORK --hostname {{app}}-$NETWORK \
         --cap-add NET_ADMIN \
@@ -84,6 +80,7 @@ run:
         --network "$NETWORK:ip=$TUNNEL_IP,interface_name=net0" \
         --secret {{app}}-$NETWORK,target=wg-key,mode=0400 \
         --volume ./{{peers}}:/etc/wireguard/peers.conf:ro,Z \
+        --env-file {{config}} \
         "$@" {{image}}
 
 status:

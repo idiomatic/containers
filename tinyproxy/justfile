@@ -13,12 +13,10 @@ port     := "8080"
 default:
     @just --list
 
-all: setup build run
+all: build run
 
 build:
     podman build --tag {{image}} .
-
-setup:
 
 start: run
 
