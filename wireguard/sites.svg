@@ -76,7 +76,7 @@
 <line x1="1167" y1="440" x2="1574" y2="440" class="bus spaceward"/>
 <text x="1570" y="432" class="t s b halo" text-anchor="end">spaceward 10.251.3.0/24</text>
 <line x1="1047" y1="570" x2="1574" y2="570" class="bus lan"/>
-<text x="1570" y="587" class="t s b halo" text-anchor="end">LAN 172.17.0.0/24</text>
+<text x="1570" y="587" class="t s b halo" text-anchor="end">LAN 172.17.1.0/24</text>
 <rect x="165" y="288" width="125" height="44" rx="5" class="box vivendi"/>
 <text x="227.5" y="306" class="t b" text-anchor="middle">wireguard</text>
 <text x="227.5" y="320" class="t s" text-anchor="middle">dials site 2</text>
