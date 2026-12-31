@@ -129,8 +129,6 @@ addpdb PDBLISTING:
     done
     echo "{{PDBLISTING}}" | podman exec -i {{app}} pdbedit -i smbpasswd -w
 
-# Recreate the accounts listed in the users file, one USER:UID per line, in a new
-# container; samba keeps their passwords in its var volume.
 readdusers:
     #!/bin/sh
     set -eu

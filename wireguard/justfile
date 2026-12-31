@@ -11,13 +11,11 @@ peers  := file_stem(config) + ".peers"
 default:
     @just --list
 
-# Build the image, make the config's network, and start its tunnel; run key or import first.
 all: build mknet run
 
 build:
     podman build --tag {{image}} .
 
-# Site tunnel: make the private key of the config's network as a podman secret, and print its public key for the peers.
 key:
     #!/bin/sh
     set -eu
@@ -27,9 +25,6 @@ key:
     printf 'public key for the peers: '
     printf '%s' "$key" | podman run --rm -i --entrypoint wg {{image}} pubkey
 
-# VPN connection: import a provider's wg-quick FILE, its private key into a podman
-# secret, its address and DNS into a new config, beside NETWORK, this site's
-# SUBNET, and the tunnel's TUNNEL_IP on it, and its peer into a new peers file.
 import NETWORK FILE SUBNET TUNNEL_IP:
     #!/bin/sh
     set -eu
@@ -51,7 +46,6 @@ import NETWORK FILE SUBNET TUNNEL_IP:
     EOF
     echo "imported {{FILE}} as {{config}} and {{peers}}"
 
-# Make the config's isolated container network on this site's SUBNET.
 mknet:
     #!/bin/sh
     set -eu
@@ -65,7 +59,6 @@ mknet:
 
 start: run
 
-# Start the config's tunnel with its peers file; a site tunnel with a PORT publishes it.
 run:
     #!/bin/sh
     set -eu
@@ -86,7 +79,6 @@ run:
 status:
     podman exec {{app}}-$NETWORK wg show wg0
 
-# VPN connection: print the address the Internet sees from the config's network, the provider's.
 test:
     podman run --rm --network "$NETWORK" docker.io/curlimages/curl -s https://ifconfig.io
 
@@ -95,7 +87,6 @@ upgrade: build run
 stop:
     podman rm --force --ignore {{app}}-$NETWORK
 
-# Remove the tunnel, network, and key of the config's network.
 destroy: stop
     -podman network rm "$NETWORK"
     podman secret rm --ignore {{app}}-$NETWORK
