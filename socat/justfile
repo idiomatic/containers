@@ -18,8 +18,6 @@ build:
 
 start: run
 
-# Start the relay the config describes: listening on each of NETWORKS at its address,
-# or only on BIND, and on host port PUBLISH unless it's empty, relaying to TARGET.
 run:
     #!/bin/sh
     set -eu
