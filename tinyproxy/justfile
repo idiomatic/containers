@@ -1,7 +1,7 @@
 set lazy
 
 app      := "tinyproxy"
-image    := "docker.io/vimagick/tinyproxy:latest"
+image    := app
 hostname := app
 config   := ""
 set dotenv-path := config
@@ -16,7 +16,7 @@ default:
 all: setup build run
 
 build:
-    podman pull {{image}}
+    podman build --tag {{image}} .
 
 setup:
 
@@ -26,7 +26,6 @@ run:
     podman run --detach --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
         {{prepend("--network=", networks)}} \
-        --volume ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro,Z \
         {{image}}
 
 test PROXY:
