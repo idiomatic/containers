@@ -3,16 +3,8 @@ image    := "docker.io/emby/embyserver"
 hostname := app
 port     := "8096"
 
-zfsdir               := "/tank"
-persistence          := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }
-zfspool              := "tank"
-zfsdataset-app       := zfspool / app
-zfsdataset-shared    := zfspool / "shared"
-zfsdataset-downloads := zfspool / "downloads"
-
-config    := if persistence == "zfs" { zfsdir / app         } else { app + "-config" }
-shared    := if persistence == "zfs" { zfsdir / "shared"    } else { "shared" }
-downloads := if persistence == "zfs" { zfsdir / "downloads" } else { "downloads" }
+pool := "tank"
+zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
 
 [private]
 default:
@@ -23,19 +15,8 @@ all: build setup run
 build:
     podman pull {{image}}
 
-setup: mkpersistence
-
-mkpersistence:
-    @just mk{{persistence}}
-
-mkzfs:
-    zfs create {{zfsdataset-app}}
-    zfs create -p {{zfsdataset-shared}}
-    zfs create -p {{zfsdataset-downloads}}
-
-mkvolume:
-    podman volume create {{config}}
-    podman volume create --ignore {{shared}} {{downloads}}
+setup: (mkdataset app) (mkdataset "shared") (mkdataset "downloads") \
+       (mkvolume "emby-config" app) (mkvolume "shared" "shared") (mkvolume "downloads" "downloads")
 
 start: run
 
@@ -45,14 +26,17 @@ run:
         --name {{app}} --hostname {{hostname}} --env UID=$(id -u) --env GID=$(id -g) \
         --publish {{port}}:{{port}}/tcp \
         --publish 8920:8920/tcp \
-        --volume {{config}}:/config:Z \
-        --volume {{shared}}:/tank/shared \
-        --volume {{downloads}}:/tank/downloads \
+        --volume emby-config:/config:Z \
+        --volume shared:/tank/shared \
+        --volume downloads:/tank/downloads \
         {{image}}
 
 upgrade: build run
 
-destroy: stop rmimage rmpersistence
+destroy: stop rmimage (rmvolume "emby-config") (rmdataset app)
+
+[confirm("Delete the data emby shares with other apps (/tank/shared and downloads, ZFS datasets included) and any container using it?")]
+rmshared: (rmvolume "shared") (rmvolume "downloads") (rmdataset "shared") (rmdataset "downloads")
 
 stop:
     podman rm --force --ignore {{app}}
@@ -60,14 +44,21 @@ stop:
 rmimage:
     podman rmi --ignore {{image}}
 
-rmpersistence:
-    @just rm{{persistence}}
+[private]
+mkdataset NAME:
+    {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
-rmzfs:
-    zfs destroy {{zfsdataset-app}}
-    #false && zfs list {{zfsdataset-shared}}    > /dev/null && zfs destroy {{zfsdataset-shared}}
-    #false && zfs list {{zfsdataset-downloads}} > /dev/null && zfs destroy {{zfsdataset-downloads}}
+[private]
+rmdataset NAME:
+    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
 
-rmvolume:
-    podman volume rm {{config}}
-    #false && podman volume rm --ignore {{shared}} {{downloads}}
+# On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
+[private]
+mkvolume NAME DIR:
+    {{ if zfs == pool { "mkdir -p /" + pool / DIR } else { "" } }}
+    podman volume create --ignore {{ if zfs == pool { "--opt type=none --opt o=bind --opt device=/" + pool / DIR } else { "" } }} {{NAME}}
+
+# --force also removes any container still using the volume.
+[private]
+rmvolume NAME:
+    podman volume rm --force {{NAME}}

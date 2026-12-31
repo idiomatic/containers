@@ -8,14 +8,8 @@ set dotenv-path := config
 set dotenv-override
 networks := env("NETWORKS")
 
-zfsdir             := "/tank"
-persistence        := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }
-zfspool            := "tank"
-zfsdataset-app     := zfspool / app
-zfsdataset-shared  := zfspool / "shared"
-
-confdir := if persistence == "zfs" { zfsdir / app      } else { app + "-config" }
-docroot := if persistence == "zfs" { zfsdir / "shared" } else { "shared" }
+pool := "tank"
+zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
 
 [private]
 default:
@@ -26,21 +20,8 @@ all: build setup run
 build:
     podman pull {{image}}
 
-setup: mkpersistence
-
-mkpersistence:
-    @just mk{{persistence}}
-
-mkzfs:
-    zfs create {{zfsdataset-app}}
-    mkdir -p {{confdir}}
-    cp Caddyfile {{confdir}}/
-    zfs create -p {{zfsdataset-shared}}
-
-mkvolume:
-    podman volume create {{confdir}}
-    cp Caddyfile $(podman volume mount {{confdir}})/
-    podman volume create --ignore {{docroot}}
+setup: (mkdataset app) (mkdataset "shared") (mkvolume "caddy-config" app) (mkvolume "shared" "shared")
+    cp Caddyfile "$(podman volume mount caddy-config)"/
 
 start: run
 
@@ -52,8 +33,8 @@ run:
         --publish 80:80 \
         --publish 443:443 \
         --publish 443:443/udp \
-        --volume {{confdir}}:/etc/caddy \
-        --volume {{docroot}}:/usr/share/{{app}} \
+        --volume caddy-config:/etc/caddy \
+        --volume shared:/usr/share/{{app}} \
         {{image}}
 
 reload:
@@ -61,7 +42,10 @@ reload:
 
 upgrade: build run
 
-destroy: stop rmimage rmpersistence
+destroy: stop rmimage (rmvolume "caddy-config") (rmdataset app)
+
+[confirm("Delete the data caddy shares with other apps (/tank/shared, ZFS dataset included) and any container using it?")]
+rmshared: (rmvolume "shared") (rmdataset "shared")
 
 stop:
     podman rm --force --ignore {{app}}
@@ -69,13 +53,21 @@ stop:
 rmimage:
     podman rmi --ignore {{image}}
 
-rmpersistence:
-    @just rm{{persistence}}
+[private]
+mkdataset NAME:
+    {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
-rmzfs:
-    zfs destroy {{zfsdataset-app}}
-    #false && zfs list {{zfsdataset-shared}} > /dev/null && zfs destroy {{zfsdataset-shared}}
+[private]
+rmdataset NAME:
+    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
 
-rmvolume:
-    podman volume rm {{confdir}}
-    #false && podman volume rm --ignore {{docroot}}
+# On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
+[private]
+mkvolume NAME DIR:
+    {{ if zfs == pool { "mkdir -p /" + pool / DIR } else { "" } }}
+    podman volume create --ignore {{ if zfs == pool { "--opt type=none --opt o=bind --opt device=/" + pool / DIR } else { "" } }} {{NAME}}
+
+# --force also removes any container still using the volume.
+[private]
+rmvolume NAME:
+    podman volume rm --force {{NAME}}

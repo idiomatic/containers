@@ -9,25 +9,8 @@ set dotenv-override
 users    := file_stem(config) + ".users"
 networks := env("NETWORKS")
 
-#TODO more "zfs-y" switch
-zfsdir                 := "/tank"
-persistence            := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }
-zfspool                := "tank"
-zfsdataset-app         := zfspool / app
-zfsdataset-home        := zfspool / "home"
-zfsdataset-timemachine := zfspool / "timemachine"
-zfsdataset-shared      := zfspool / "shared"
-zfsdataset-downloads   := zfspool / "downloads"
-zfsdataset-review      := zfspool / "review"
-
-confdir   := if persistence == "zfs" { zfsdir / app / "config" } else { app + "-config" }
-var       := if persistence == "zfs" { zfsdir / app / "var"    } else { app + "-var" }
-
-home        := if persistence == "zfs" { zfsdir / "home"        } else { "home" }
-timemachine := if persistence == "zfs" { zfsdir / "timemachine" } else { "timemachine" }
-shared      := if persistence == "zfs" { zfsdir / "shared"      } else { "shared" }
-downloads   := if persistence == "zfs" { zfsdir / "downloads"   } else { "downloads" }
-review      := if persistence == "zfs" { zfsdir / "review"      } else { "review" }
+pool := "tank"
+zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
 
 [private]
 default:
@@ -38,31 +21,14 @@ all: build setup run
 build:
     podman build --tag {{app}} .
 
-setup: mkpersistence
-
-mkpersistence:
-    @just mk{{persistence}}
+setup: (mkdataset app) (mkdataset "home") (mkdataset "timemachine") (mkdataset "shared") (mkdataset "downloads") (mkdataset "review") \
+       (mkvolume "samba-config" app / "config") (mkvolume "samba-var" app / "var") \
+       (mkvolume "home" "home") (mkvolume "timemachine" "timemachine") (mkvolume "shared" "shared") \
+       (mkvolume "downloads" "downloads") (mkvolume "review" "review")
     @# TODO persist /etc/passwd /etc/group /etc/shadow additions
-
-mkzfs:
-    zfs create {{zfsdataset-app}}
-    cp smb.conf {{confdir}}/
-    mkdir -p {{var}}/private && chmod og= {{var}}/private
-    zfs create -p {{zfsdataset-home}}
-    zfs create -p {{zfsdataset-timemachine}}
-    zfs create -p {{zfsdataset-shared}}
-    zfs create -p {{zfsdataset-downloads}}
-    zfs create -p {{zfsdataset-review}}
-
-mkvolume:
-    podman volume create {{confdir}}
-    cp smb.conf $(podman volume mount {{confdir}})/
-    podman volume create {{var}}
-    podman volume create --ignore {{home}}
-    podman volume create --ignore {{timemachine}}
-    podman volume create --ignore {{shared}}
-    podman volume create --ignore {{downloads}}
-    podman volume create --ignore {{review}}
+    cp smb.conf "$(podman volume mount samba-config)"/
+    mkdir -p "$(podman volume mount samba-var)"/private
+    chmod og= "$(podman volume mount samba-var)"/private
 
 start: run
 
@@ -73,19 +39,23 @@ run:
         --publish 139:139 \
         --publish 445:445 \
         --publish 137-138:137-138/udp \
-        --volume {{confdir}}:/etc/samba:Z \
-        --volume {{var}}:/var/lib/{{app}}:Z \
-        --volume {{home}}:/tank/home \
-        --volume {{timemachine}}:/tank/timemachine \
-        --volume {{shared}}:/tank/shared \
-        --volume {{downloads}}:/tank/downloads \
-        --volume {{review}}:/tank/review \
+        --volume samba-config:/etc/samba:Z \
+        --volume samba-var:/var/lib/{{app}}:Z \
+        --volume home:/tank/home \
+        --volume timemachine:/tank/timemachine \
+        --volume shared:/tank/shared \
+        --volume downloads:/tank/downloads \
+        --volume review:/tank/review \
         --tmpfs /tmpfs:size=4g,mode=1777 \
         {{image}}
 
 upgrade: build run readdusers
 
-destroy: stop rmimage rmpersistence
+destroy: stop rmimage (rmvolume "samba-config") (rmvolume "samba-var") (rmdataset app)
+
+[confirm("Delete the data samba shares with other apps (/tank/home, timemachine, shared, downloads, and review, ZFS datasets included) and any container using it?")]
+rmshared: (rmvolume "home") (rmvolume "timemachine") (rmvolume "shared") (rmvolume "downloads") (rmvolume "review") \
+          (rmdataset "home") (rmdataset "timemachine") (rmdataset "shared") (rmdataset "downloads") (rmdataset "review")
 
 stop:
     podman rm --force --ignore {{app}}
@@ -93,20 +63,24 @@ stop:
 rmimage:
     podman rmi --ignore {{image}}
 
-rmpersistence:
-    @just rm{{persistence}}
+[private]
+mkdataset NAME:
+    {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
-rmzfs:
-    zfs destroy {{zfsdataset-app}}
-    #false && zfs list {{zfsdataset-home}}        > /dev/null && zfs destroy {{zfsdataset-home}}
-    #false && zfs list {{zfsdataset-timemachine}} > /dev/null && zfs destroy {{zfsdataset-timemachine}}
-    #false && zfs list {{zfsdataset-shared}}      > /dev/null && zfs destroy {{zfsdataset-shared}}
-    #false && zfs list {{zfsdataset-downloads}}   > /dev/null && zfs destroy {{zfsdataset-downloads}}
-    #false && zfs list {{zfsdataset-review}}      > /dev/null && zfs destroy {{zfsdataset-review}}
+[private]
+rmdataset NAME:
+    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
 
-rmvolume:
-    podman volume rm {{confdir}} {{var}}
-    #false && podman volume rm --ignore {{shared}} {{home}} {{timemachine}} {{downloads}}
+# On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
+[private]
+mkvolume NAME DIR:
+    {{ if zfs == pool { "mkdir -p /" + pool / DIR } else { "" } }}
+    podman volume create --ignore {{ if zfs == pool { "--opt type=none --opt o=bind --opt device=/" + pool / DIR } else { "" } }} {{NAME}}
+
+# --force also removes any container still using the volume.
+[private]
+rmvolume NAME:
+    podman volume rm --force {{NAME}}
 
 adduser USER UID PASSWORD:
     @echo "{{USER}}:{{UID}}:{{PASSWORD}}" | podman exec -i {{app}} smbaddusers

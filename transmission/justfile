@@ -11,15 +11,8 @@ port     := "9091"
 uid      := "1000"
 gid      := "1000"
 
-zfsdir               := "/tank"
-persistence          := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }
-zfspool              := "tank"
-zfsdataset-app       := zfspool / app
-zfsdataset-downloads := zfspool / "downloads"
-
-confdir   := if persistence == "zfs" { zfsdir / app / "config" } else { app + "-config" }
-watch     := if persistence == "zfs" { zfsdir / app / "watch"  } else { app + "-watch" }
-downloads := if persistence == "zfs" { zfsdir / "downloads"    } else { "downloads" }
+pool := "tank"
+zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
 
 [private]
 default:
@@ -30,27 +23,14 @@ all: build setup run
 build:
     podman build --tag {{app}} .
 
-setup: mkpersistence
-
-mkpersistence:
-    @just mk{{persistence}}
-
-mkzfs:
-    zfs create {{zfsdataset-app}}
-    mkdir -p {{confdir}} {{watch}}
-    chown -R {{uid}}:{{gid}} {{watch}}
-    chmod g+rw {{watch}}
-    cp settings.json {{confdir}}/
-    zfs create -p {{zfsdataset-downloads}}
-    mkdir -p {{downloads}}/incomplete {{downloads}}/complete
-    chown -R {{uid}}:{{gid}} {{downloads}}
-    chmod -R g+rw {{downloads}}
-
-mkvolume:
-    podman volume create {{confdir}}
-    cp settings.json $(podman volume mount {{confdir}})/
-    podman volume create --uid {{uid}} --gid {{gid}} {{watch}}
-    podman volume create --ignore {{downloads}}
+setup: (mkdataset app) (mkdataset "downloads") \
+       (mkvolume "transmission-config" app / "config") (mkvolume "transmission-watch" app / "watch") (mkvolume "downloads" "downloads")
+    cp settings.json "$(podman volume mount transmission-config)"/
+    chown {{uid}}:{{gid}} "$(podman volume mount transmission-watch)"
+    chmod g+rw "$(podman volume mount transmission-watch)"
+    mkdir -p "$(podman volume mount downloads)"/incomplete "$(podman volume mount downloads)"/complete
+    chown -R {{uid}}:{{gid}} "$(podman volume mount downloads)"
+    chmod -R g+rw "$(podman volume mount downloads)"
 
 start: run
 
@@ -58,15 +38,18 @@ run:
     podman run --detach --replace --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
         {{prepend("--network=", networks)}} \
-        --volume {{confdir}}:/config:Z \
-        --volume {{watch}}:/watch:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
-        --volume {{downloads}}:/downloads:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
+        --volume transmission-config:/config:Z \
+        --volume transmission-watch:/watch:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
+        --volume downloads:/downloads:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
         {{image}}
     @echo "reach its web UI through a socat relay to port {{port}} at {{networks}}"
 
 upgrade: build run
 
-destroy: stop rmimage rmpersistence
+destroy: stop rmimage (rmvolume "transmission-config") (rmvolume "transmission-watch") (rmdataset app)
+
+[confirm("Delete the data transmission shares with other apps (/tank/downloads, ZFS dataset included) and any container using it?")]
+rmshared: (rmvolume "downloads") (rmdataset "downloads")
 
 stop:
     podman rm --force --ignore {{app}}
@@ -74,11 +57,21 @@ stop:
 rmimage:
     podman rmi --ignore {{image}}
 
-rmpersistence:
-    @just rm{{persistence}}
+[private]
+mkdataset NAME:
+    {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
-rmzfs:
-    zfs destroy {{zfsdataset-app}}
+[private]
+rmdataset NAME:
+    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
 
-rmvolume:
-    podman volume rm {{confdir}}
+# On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
+[private]
+mkvolume NAME DIR:
+    {{ if zfs == pool { "mkdir -p /" + pool / DIR } else { "" } }}
+    podman volume create --ignore {{ if zfs == pool { "--opt type=none --opt o=bind --opt device=/" + pool / DIR } else { "" } }} {{NAME}}
+
+# --force also removes any container still using the volume.
+[private]
+rmvolume NAME:
+    podman volume rm --force {{NAME}}

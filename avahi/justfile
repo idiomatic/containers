@@ -1,12 +1,8 @@
 app      := "avahi"
 image    := app
 
-zfsdir         := "/tank"
-persistence    := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }
-zfspool        := "tank"
-zfsdataset-app := zfspool / app
-
-services := if persistence == "zfs" { zfsdir / app } else { app + "-services" }
+pool := "tank"
+zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
 
 [private]
 default:
@@ -17,30 +13,20 @@ all: build setup run
 build:
     podman build --tag {{app}} .
 
-setup: mkpersistence
-
-mkpersistence:
-    @just mk{{persistence}}
-
-mkzfs:
-    zfs create {{zfsdataset-app}}
-    cp samba.service {{services}}/
-
-mkvolume:
-    podman volume create {{services}}
-    cp samba.service $(podman volume mount {{services}})/
+setup: (mkdataset app) (mkvolume "avahi-services" app)
+    cp samba.service "$(podman volume mount avahi-services)"/
 
 start: run
 
 run:
     podman run --detach --replace --restart unless-stopped \
         --name {{app}} --network host \
-        --volume {{services}}:/etc/avahi/services:Z \
+        --volume avahi-services:/etc/avahi/services:Z \
         {{image}}
 
 upgrade: build run
 
-destroy: stop rmimage rmpersistence
+destroy: stop rmimage (rmvolume "avahi-services") (rmdataset app)
 
 stop:
     podman rm --force --ignore {{app}}
@@ -48,11 +34,21 @@ stop:
 rmimage:
     podman rmi --ignore {{image}}
 
-rmpersistence:
-    @just rm{{persistence}}
+[private]
+mkdataset NAME:
+    {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
-rmzfs:
-    zfs destroy {{zfsdataset-app}}
+[private]
+rmdataset NAME:
+    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
 
-rmvolume:
-    podman volume rm {{services}}
+# On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
+[private]
+mkvolume NAME DIR:
+    {{ if zfs == pool { "mkdir -p /" + pool / DIR } else { "" } }}
+    podman volume create --ignore {{ if zfs == pool { "--opt type=none --opt o=bind --opt device=/" + pool / DIR } else { "" } }} {{NAME}}
+
+# --force also removes any container still using the volume.
+[private]
+rmvolume NAME:
+    podman volume rm --force {{NAME}}

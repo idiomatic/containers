@@ -3,17 +3,8 @@ image    := "docker.io/jellyfin/jellyfin:latest"
 hostname := app
 port     := "8196"
 
-zfsdir               := "/tank"
-persistence          := if path_exists(zfsdir) == "true" { "zfs" } else { "volume" }
-zfspool              := "tank"
-zfsdataset-app       := zfspool / app
-zfsdataset-shared    := zfspool / "shared"
-zfsdataset-downloads := zfspool / "downloads"
-
-config    := if persistence == "zfs" { zfsdir / app / "config" } else { app + "-config" }
-cache     := if persistence == "zfs" { zfsdir / app / "cache"  } else { app + "-cache" }
-shared    := if persistence == "zfs" { zfsdir / "shared"       } else { "shared" }
-downloads := if persistence == "zfs" { zfsdir / "downloads"    } else { "downloads" }
+pool := "tank"
+zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
 
 [private]
 default:
@@ -24,22 +15,8 @@ all: build setup run
 build:
     podman pull {{image}}
 
-setup: mkpersistence
-
-mkpersistence:
-    @just mk{{persistence}}
-
-mkzfs:
-    zfs create {{zfsdataset-app}}
-    mkdir -p {{config}} {{cache}}
-    zfs create -p {{zfsdataset-shared}}
-    zfs create -p {{zfsdataset-downloads}}
-
-mkvolume:
-    podman volume create {{config}}
-    podman volume create {{cache}}
-    podman volume create --ignore {{shared}}
-    podman volume create --ignore {{downloads}}
+setup: (mkdataset app) (mkdataset "shared") (mkdataset "downloads") \
+       (mkvolume "jellyfin-config" app / "config") (mkvolume "jellyfin-cache" app / "cache") (mkvolume "shared" "shared") (mkvolume "downloads" "downloads")
 
 start: run
 
@@ -49,16 +26,19 @@ run:
         --user $(id -u):$(id -g) --userns keep-id \
         --publish {{port}}:8096/tcp \
         --publish 7359:7359/udp \
-        --volume {{config}}:/config:Z \
-        --volume {{cache}}:/cache:Z \
-        --volume {{shared}}:/tank/shared:ro \
-        --volume {{downloads}}:/tank/downloads:ro \
+        --volume jellyfin-config:/config:Z \
+        --volume jellyfin-cache:/cache:Z \
+        --volume shared:/tank/shared:ro \
+        --volume downloads:/tank/downloads:ro \
         {{image}}
-    @#--mount type=bind,source={{shared}},destination=/media,ro=true,relabel=private
+    @#--mount type=bind,source=/{{pool}}/shared,destination=/media,ro=true,relabel=private
 
 upgrade: build run
 
-destroy: stop rmimage rmpersistence
+destroy: stop rmimage (rmvolume "jellyfin-config") (rmvolume "jellyfin-cache") (rmdataset app)
+
+[confirm("Delete the data jellyfin shares with other apps (/tank/shared and downloads, ZFS datasets included) and any container using it?")]
+rmshared: (rmvolume "shared") (rmvolume "downloads") (rmdataset "shared") (rmdataset "downloads")
 
 stop:
     podman rm --force --ignore {{app}}
@@ -66,14 +46,21 @@ stop:
 rmimage:
     podman rmi --ignore {{image}}
 
-rmpersistence:
-    @just rm{{persistence}}
+[private]
+mkdataset NAME:
+    {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
-rmzfs:
-    zfs destroy {{zfsdataset-app}}
-    #false && zfs list {{zfsdataset-shared}}    > /dev/null && zfs destroy {{zfsdataset-shared}}
-    #false && zfs list {{zfsdataset-downloads}} > /dev/null && zfs destroy {{zfsdataset-downloads}}
+[private]
+rmdataset NAME:
+    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
 
-rmvolume:
-    podman volume rm {{config}} {{cache}}
-    #false && podman volume rm --ignore {{shared}} {{downloads}}
+# On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
+[private]
+mkvolume NAME DIR:
+    {{ if zfs == pool { "mkdir -p /" + pool / DIR } else { "" } }}
+    podman volume create --ignore {{ if zfs == pool { "--opt type=none --opt o=bind --opt device=/" + pool / DIR } else { "" } }} {{NAME}}
+
+# --force also removes any container still using the volume.
+[private]
+rmvolume NAME:
+    podman volume rm --force {{NAME}}
