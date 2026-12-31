@@ -87,7 +87,7 @@ Apps take distinct octets, so one never shadows another when they share a networ
 * **Limit:** IPv4 only; `import` drops the provider's IPv6 address and DNS.
 * **Limit:** no inbound ports through the provider (Mullvad offers none), so transmission's peer port stays closed.
 * **Needs:** WireGuard in the host kernel, netavark 1.8+ (`isolate=strict`), and podman 4.7+ (`--route`).
-* **Tested:** in Alpine 3.25.1 VMs (podman 6.2.1, netavark 2.1.0, just 1.59.0): a hub and a dialing site, relays from the LAN and between sites, samba through a relay, and a VPN connection to a stand-in provider with DNS redirection; earlier, in Alpine 3.24 (podman 5.8), three sites through a hub, re-dial, and the kill switch (provider or tunnel down); not against Mullvad itself.
+* **Tested:** in Alpine 3.25.1 VMs (podman 6.2.1, netavark 2.1.0, just 1.59.0): three sites through a hub, the two dialing sites reaching each other through it, and back 233 s after the hub's tunnel was recreated; relays from the LAN and between sites; samba through a relay; and a VPN connection to a stand-in provider with DNS redirection and its kill switch (provider or tunnel down). Earlier, in Alpine 3.24 (podman 5.8): re-dial past a stale conntrack entry. Not against Mullvad itself.
 
 [^user-relay-10]: The user's choice, 2026-12-30: relays from `.10`, leaving `.3`–`.9` for more tunnels, each relayed port at the same octet at every site.
 [^agent-app-octets]: Suggested by an agent, 2026-12-30, when samba and caddy moved from `.10` and `.11`, which tinyproxy and transmission hold, to `.12` and `.13`.
