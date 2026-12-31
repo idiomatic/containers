@@ -1,1 +1,43 @@
-# containers
+# Containers
+
+Podman containers for home servers at three sites, one per directory, each driven by its justfile. [wireguard](wireguard/README.md) joins container networks across sites and through VPNs, and [socat](socat/README.md) relays their apps' ports out.
+
+## Usage
+
+* **Commands:** run in the container's directory as `just config=FILE RECIPE…`; `just` alone lists the recipes.
+* **Configs:** apps that join container networks (caddy, samba, tinyproxy, transmission, and every relay and tunnel) read a config such as `site2.env` beside the justfile, with `NETWORKS` naming the networks and addresses; [example.env](samba/example.env) shows one. Site configs are ignored by Git.
+
+## Common recipes
+
+* **`all`:** `build`, then `setup` where the app has it, then `run`; wireguard runs `mknet` in place of `setup`.
+* **`build`:** builds the image from the directory's Dockerfile; caddy, emby, and jellyfin pull theirs instead.
+* **`setup`:** creates the app's volumes and copies in its config; safe to rerun.
+  * **On ZFS:** where the pool `tank` exists, each volume binds a directory under `/tank`: the app's own in dataset `tank/APP`, shared ones in `tank/shared`, `tank/downloads`, and the like. `pool=NAME` picks another pool.
+  * **Elsewhere:** podman's own volumes, of the same names.
+* **`run`:** starts the container, replacing a running one; it restarts on boot unless stopped. `start` is the same.
+* **`upgrade`:** `build`, then `run`; samba also re-adds its users.
+* **`stop`:** removes the container; its data stays.
+* **`rmimage`:** removes the image.
+* **`destroy`:** `stop` and `rmimage`, then deletes the app's own data: its volumes, and on ZFS its dataset. It doesn't ask first, and leaves shared data alone. wireguard's removes its network.
+* **`rmshared`:** deletes the data the app shares with other apps, with their datasets on ZFS, and removes any container still using it, after asking; `just --yes rmshared` doesn't ask.
+* **Limit:** on ZFS, `destroy` and `rmshared` fail once their datasets are already gone, since `zfs destroy` refuses a missing dataset.
+* **Limit:** `just -n` doesn't evaluate the ZFS check, so on ZFS its dry run omits the `zfs` commands and the volumes' binds.
+
+## Containers
+
+* **avahi:** advertises the host's samba over mDNS (Bonjour), from [samba.service](avahi/samba.service), so Macs list it in Finder's sidebar and offer it as a Time Machine disk. Runs on the host's network.
+* **caddy:** a web server that shows `/tank/shared` as browsable directory listings on ports 80 and 443, hiding macOS and Synology metadata files. Its [Caddyfile](caddy/Caddyfile) is copied into `caddy-config`; `reload` applies changes without a restart. Peer sites reach it through socat relays.
+* **emby:** the Emby media server, on ports 8096 (HTTP) and 8920 (HTTPS), with `/tank/shared` and `/tank/downloads` as its media.
+* **jellyfin:** the Jellyfin media server, on host port 8196 with discovery on UDP 7359, running as the user who starts it, with `/tank/shared` and `/tank/downloads` mounted read-only.
+* **samba:** an SMB file server, tuned for macOS clients, with home directories, a Time Machine share, and Shared, Downloads, and Review shares, on ports 139 and 445. Users listed in `siteN.users` (`USER:UID`) are re-added by `readdusers`; `adduser`, `deluser`, `listpdb`, and `addpdb` manage Samba accounts and passwords.
+* **socat:** relays one TCP port from a container network to the LAN and peer sites; see [socat/README.md](socat/README.md).
+* **tinyproxy:** an HTTP proxy on port 8080 inside a VPN network, so a browser's traffic leaves through the provider; reached through a socat relay. `test PROXY` fetches the public address it exits from.
+* **transmission:** a BitTorrent client inside a VPN network, downloading into `/tank/downloads` (`incomplete`, then `complete`) and watching `transmission-watch` for torrent files. Its web UI, on port 9091, is reached through a socat relay.
+* **wireguard:** joins a container network across sites, or sends it out through a VPN provider; see [wireguard/README.md](wireguard/README.md).
+
+## Todo
+
+* zsmbd
+* znfsd
+* drey (buddyshare)
+* configurator
