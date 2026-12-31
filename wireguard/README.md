@@ -14,7 +14,7 @@ With `NETWORK` the network's name, on each host:
 * **Site tunnel, at every site:** one site, the hub, listens; the others dial it.
   1. Write `NETWORK.env`, as [example.env](example.env) does for site 2 of `vivendi`, the hub: this site's `SUBNET` and `TUNNEL_IP`, the whole network's `NETWORK_SUBNET`, and, at the hub only, `PORT`.
   2. `just build key NETWORK` makes the private key as podman secret `wireguard-NETWORK` and prints the public key.
-  3. Write `NETWORK.peers`, as [example.peers](example.peers) does: at the hub, a `[Peer]` for each other site, with its key and subnet; at another site, one for the hub, with its key, `NETWORK_SUBNET`, and its host and port as `Endpoint`.
+  3. Write `NETWORK.peers`: at the hub, a `[Peer]` for each other site, with its key and subnet, as [example.peers](example.peers) does; at another site, one for the hub, with its key, `NETWORK_SUBNET` as `AllowedIPs`, its host and port as `Endpoint`, and `PersistentKeepalive = 25`.
   4. `just mknet NETWORK run NETWORK`; `just status NETWORK` shows the tunnel. Adding a site changes only the hub's `NETWORK.peers`, then `just stop NETWORK run NETWORK` there.
 * **VPN connection:**
   1. `just build import mullvad se-sto-wg-011.conf 10.252.2.0/24 10.252.2.2` puts the provider's private key in the secret, and writes `mullvad.env` anew, with this site's `SUBNET` and `TUNNEL_IP` as given and the provider's address and DNS, and `mullvad.peers`, with the provider as the one peer.
