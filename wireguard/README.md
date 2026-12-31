@@ -51,10 +51,10 @@ Each container takes the same last octet in every network it joins; these are co
 | `.13` | caddy-http relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.14` | caddy-https relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.15` | nas relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.20` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | `NETWORKS` in `tinyproxy.env`, as [tinyproxy/example.env](../tinyproxy/example.env) shows |
-| `.21` | transmission | `mullvad` | `NETWORKS` in `transmission.env`, as [transmission/example.env](../transmission/example.env) shows |
-| `.22` | samba | site networks (`vivendi`, `spaceward`) | `NETWORKS` in `samba.env`, as [samba/example.env](../samba/example.env) shows |
-| `.23` | caddy | site networks | `NETWORKS` in `caddy.env`, as [caddy/example.env](../caddy/example.env) shows |
+| `.20` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | `NETWORKS` in [tinyproxy.env](../tinyproxy/tinyproxy.env) |
+| `.21` | transmission | `mullvad` | `NETWORKS` in [transmission.env](../transmission/transmission.env) |
+| `.22` | samba | site networks (`vivendi`, `spaceward`) | `NETWORKS` in [samba.env](../samba/samba.env) |
+| `.23` | caddy | site networks | `NETWORKS` in [caddy.env](../caddy/caddy.env) |
 
 Apps take distinct octets, so one never shadows another when they share a network,[^agent-app-octets] and each app's last digit is its relay's: tinyproxy `.20` behind relay `.10`, through caddy `.23` behind `.13` (its second relay, `.14`, and the NAS's, `.15`, which relays a LAN device, have no app to match).[^user-octet-sync] On the default network (podman's `10.88.0.0/16`), a relay's `BIND` is `10.88.255.N`, N its octet above: podman assigns addresses there from the bottom, so the top /24 is the least likely to collide.[^agent-bind-255]
 
