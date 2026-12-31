@@ -2,6 +2,7 @@
 set -euf
 while IFS=: read -r user
 do
-    pdbedit -x -u "$user"
+    # Users re-added by readdusers have no Samba password until one is set.
+    pdbedit -u "$user" >/dev/null 2>&1 && pdbedit -x -u "$user"
     deluser "$user"
 done
