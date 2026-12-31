@@ -5,7 +5,7 @@ Connects one isolated container network over WireGuard, as a site tunnel or a VP
 * **Site tunnel:** joins the network to the same network at other sites, so containers at any of them reach each other across the Internet.
 * **VPN connection:** sends the network's traffic out through a provider (Mullvad), with no other way out.
 
-![Three sites: vivendi joins sites 1 and 2, spaceward sites 2 and 3; sites 2 and 3 each have a VPN network](sites.svg)
+![Three sites: vivendi joins sites 1 and 2, spaceward sites 2 and 3, each with site 2 as its hub; sites 2 and 3 each have a VPN network](sites.svg)
 
 ## Usage
 
