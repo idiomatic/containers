@@ -79,7 +79,7 @@
 <text x="1570" y="587" class="t s b halo" text-anchor="end">LAN 172.17.0.0/16</text>
 <rect x="165" y="281" width="125" height="58" rx="5" class="box vivendi"/>
 <text x="227.5" y="299" class="t b" text-anchor="middle">wireguard</text>
-<text x="227.5" y="313" class="t s" text-anchor="middle">vivendi 10.250.1.2</text>
+<text x="227.5" y="313" class="t s" text-anchor="middle">.2</text>
 <text x="227.5" y="327" class="t s" text-anchor="middle">dials site 2</text>
 <line x1="98" y1="310" x2="98" y2="469" class="wire"/>
 <circle cx="98" cy="310" r="4.5" class="dot vivendi"/>
@@ -93,43 +93,41 @@
 <circle cx="98" cy="570" r="4.5" class="dot lan"/>
 <rect x="330" y="281" width="125" height="58" rx="5" class="box vivendi"/>
 <text x="392.5" y="299" class="t b" text-anchor="middle">wireguard</text>
-<text x="392.5" y="313" class="t s" text-anchor="middle">vivendi 10.250.2.2</text>
+<text x="392.5" y="313" class="t s" text-anchor="middle">.2</text>
 <text x="392.5" y="327" class="t s" text-anchor="middle">hub, listens :51820</text>
 <rect x="877" y="411" width="125" height="58" rx="5" class="box spaceward"/>
 <text x="939.5" y="429" class="t b" text-anchor="middle">wireguard</text>
-<text x="939.5" y="443" class="t s" text-anchor="middle">spaceward 10.251.2.2</text>
+<text x="939.5" y="443" class="t s" text-anchor="middle">.2</text>
 <text x="939.5" y="457" class="t s" text-anchor="middle">hub, listens :51821</text>
 <rect x="430" y="96" width="100" height="58" rx="5" class="box mullvad"/>
 <text x="480.0" y="114" class="t b" text-anchor="middle">tinyproxy</text>
 <text x="480.0" y="128" class="t s" text-anchor="middle">:8080</text>
-<text x="480.0" y="142" class="t s" text-anchor="middle">10.252.2.20</text>
+<text x="480.0" y="142" class="t s" text-anchor="middle">.20</text>
 <line x1="480" y1="154" x2="480" y2="180" class="wire"/>
 <circle cx="480" cy="180" r="4.5" class="dot mullvad"/>
 <rect x="650" y="96" width="100" height="58" rx="5" class="box mullvad"/>
 <text x="700.0" y="114" class="t b" text-anchor="middle">transmission</text>
 <text x="700.0" y="128" class="t s" text-anchor="middle">:9091</text>
-<text x="700.0" y="142" class="t s" text-anchor="middle">10.252.2.21</text>
+<text x="700.0" y="142" class="t s" text-anchor="middle">.21</text>
 <line x1="700" y1="154" x2="700" y2="180" class="wire"/>
 <circle cx="700" cy="180" r="4.5" class="dot mullvad"/>
 <rect x="877" y="96" width="125" height="44" rx="5" class="box mullvad"/>
 <text x="939.5" y="114" class="t b" text-anchor="middle">wireguard</text>
-<text x="939.5" y="128" class="t s" text-anchor="middle">mullvad 10.252.2.2</text>
+<text x="939.5" y="128" class="t s" text-anchor="middle">.2</text>
 <line x1="939" y1="140" x2="939" y2="180" class="wire"/>
 <circle cx="939" cy="180" r="4.5" class="dot mullvad"/>
-<rect x="430" y="600" width="100" height="72" rx="5" class="box lan"/>
+<rect x="430" y="600" width="100" height="58" rx="5" class="box lan"/>
 <text x="480.0" y="618" class="t b" text-anchor="middle">samba</text>
 <text x="480.0" y="632" class="t s" text-anchor="middle">:445</text>
-<text x="480.0" y="646" class="t s" text-anchor="middle">10.250.2.22</text>
-<text x="480.0" y="660" class="t s" text-anchor="middle">10.251.2.22</text>
+<text x="480.0" y="646" class="t s" text-anchor="middle">.22</text>
 <line x1="480" y1="310" x2="480" y2="600" class="wire"/>
 <circle cx="480" cy="310" r="4.5" class="dot vivendi"/>
 <circle cx="480" cy="440" r="4.5" class="dot spaceward"/>
 <circle cx="480" cy="570" r="4.5" class="dot lan"/>
-<rect x="650" y="600" width="100" height="72" rx="5" class="box lan"/>
+<rect x="650" y="600" width="100" height="58" rx="5" class="box lan"/>
 <text x="700.0" y="618" class="t b" text-anchor="middle">caddy</text>
 <text x="700.0" y="632" class="t s" text-anchor="middle">:80 :443</text>
-<text x="700.0" y="646" class="t s" text-anchor="middle">10.250.2.23</text>
-<text x="700.0" y="660" class="t s" text-anchor="middle">10.251.2.23</text>
+<text x="700.0" y="646" class="t s" text-anchor="middle">.23</text>
 <line x1="700" y1="310" x2="700" y2="600" class="wire"/>
 <circle cx="700" cy="310" r="4.5" class="dot vivendi"/>
 <circle cx="700" cy="440" r="4.5" class="dot spaceward"/>
@@ -154,17 +152,17 @@
 <circle cx="810" cy="570" r="4.5" class="dot lan"/>
 <rect x="1042" y="411" width="125" height="58" rx="5" class="box spaceward"/>
 <text x="1104.5" y="429" class="t b" text-anchor="middle">wireguard</text>
-<text x="1104.5" y="443" class="t s" text-anchor="middle">spaceward 10.251.3.2</text>
+<text x="1104.5" y="443" class="t s" text-anchor="middle">.2</text>
 <text x="1104.5" y="457" class="t s" text-anchor="middle">dials site 2</text>
 <rect x="1062" y="96" width="125" height="58" rx="5" class="box nordvpn"/>
 <text x="1124.5" y="114" class="t b" text-anchor="middle">tinyproxy</text>
 <text x="1124.5" y="128" class="t s" text-anchor="middle">:8080</text>
-<text x="1124.5" y="142" class="t s" text-anchor="middle">10.253.3.20</text>
+<text x="1124.5" y="142" class="t s" text-anchor="middle">.20</text>
 <line x1="1124" y1="154" x2="1124" y2="180" class="wire"/>
 <circle cx="1124" cy="180" r="4.5" class="dot nordvpn"/>
 <rect x="1449" y="96" width="125" height="44" rx="5" class="box nordvpn"/>
 <text x="1511.5" y="114" class="t b" text-anchor="middle">wireguard</text>
-<text x="1511.5" y="128" class="t s" text-anchor="middle">nordvpn 10.253.3.2</text>
+<text x="1511.5" y="128" class="t s" text-anchor="middle">.2</text>
 <line x1="1511" y1="140" x2="1511" y2="180" class="wire"/>
 <circle cx="1511" cy="180" r="4.5" class="dot nordvpn"/>
 <line x1="1344" y1="180" x2="1344" y2="218" class="wire"/>
@@ -214,7 +212,7 @@
 <text x="1138" y="756" class="t" text-anchor="start">WireGuard</text>
 <path d="M1240 748 L1245 756 L1235 756 Z M1234 746 h12 v2 h-12 Z" class="arrow"/>
 <text x="1254" y="756" class="t" text-anchor="start">connections flow one way</text>
-<text x="20" y="786" class="t s" text-anchor="start">A dot attaches a container to a network; each box names its image, then its network or ports; a stacked box is one relay per port. Every wireguard network is</text>
+<text x="20" y="786" class="t s" text-anchor="start">A dot attaches a container to a network; each box names its image, then its ports and last octet, the same on every network it joins; a stacked box is one relay per port. Every wireguard network is</text>
 <text x="20" y="802" class="t s" text-anchor="start">--internal and isolate=strict, and no container forwards between its networks, so sites 1 and 3 reach site 2's apps, and site 2 site 3's NAS, but sites 1 and 3 don't reach each other.</text>
 <text x="20" y="818" class="t s" text-anchor="start">Site 2 is the hub of vivendi and spaceward: its tunnels listen on published UDP ports, and sites 1 and 3 dial them, so only site 2 needs a public address.</text>
 </svg>
