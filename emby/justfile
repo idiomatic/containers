@@ -30,8 +30,8 @@ mkpersistence:
 
 mkzfs:
     zfs create {{zfsdataset-app}}
-    zfs list {{zfsdataset-shared}}    > /dev/null || zfs create {{zfsdataset-shared}}
-    zfs list {{zfsdataset-downloads}} > /dev/null || zfs create {{zfsdataset-downloads}}
+    zfs create -p {{zfsdataset-shared}}
+    zfs create -p {{zfsdataset-downloads}}
 
 mkvolume:
     podman volume create {{config}}
@@ -41,7 +41,7 @@ start: run
 
 run:
     @# replace --publish switches with `--network host` for DLNA and WoL
-    podman run --detach --restart unless-stopped \
+    podman run --detach --replace --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} --env UID=$(id -u) --env GID=$(id -g) \
         --publish {{port}}:{{port}}/tcp \
         --publish 8920:8920/tcp \
@@ -50,22 +50,15 @@ run:
         --volume {{downloads}}:/tank/downloads \
         {{image}}
 
-upgrade:
-    -just stop
-    -just rmimage
-    just build run
+upgrade: build run
 
-destroy:
-    -just stop
-    -just rmimage
-    -just rmpersistence
+destroy: stop rmimage rmpersistence
 
 stop:
-    -podman stop {{app}}
-    podman rm {{app}}
+    podman rm --force --ignore {{app}}
 
 rmimage:
-    podman rmi {{image}}
+    podman rmi --ignore {{image}}
 
 rmpersistence:
     @just rm{{persistence}}

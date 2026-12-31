@@ -1,7 +1,6 @@
 FROM docker.io/library/alpine:latest
 
-RUN set -eux && \
-    apk --no-cache add --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community transmission-daemon transmission-remote transmission-extra
+RUN apk add --no-cache transmission-daemon transmission-remote transmission-extra
 
 ENTRYPOINT ["/usr/bin/transmission-daemon", "--foreground", "--config-dir", "/config"]
 

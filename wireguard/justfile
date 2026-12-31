@@ -71,7 +71,7 @@ run:
     set -eu
     set --
     [ -z "${PORT:-}" ] || set -- --publish "$PORT:$PORT/udp"
-    podman run --detach --restart unless-stopped --init \
+    podman run --detach --replace --restart unless-stopped --init \
         --name {{app}}-$NETWORK --hostname {{app}}-$NETWORK \
         --cap-add NET_ADMIN \
         --sysctl net.ipv4.ip_forward=1 \
@@ -90,19 +90,15 @@ status:
 test:
     podman run --rm --network "$NETWORK" docker.io/curlimages/curl -s https://ifconfig.io
 
-upgrade:
-    -just config={{config}} stop
-    just config={{config}} build run
+upgrade: build run
 
 stop:
-    -podman stop {{app}}-$NETWORK
-    podman rm {{app}}-$NETWORK
+    podman rm --force --ignore {{app}}-$NETWORK
 
 # Remove the tunnel, network, and key of the config's network.
-destroy:
-    -just config={{config}} stop
+destroy: stop
     -podman network rm "$NETWORK"
-    -podman secret rm {{app}}-$NETWORK
+    podman secret rm --ignore {{app}}-$NETWORK
 
 rmimage:
-    podman rmi {{image}}
+    podman rmi --ignore {{image}}

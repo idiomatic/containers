@@ -15,7 +15,7 @@ Each command names its config `FILE`, `siteN-NETWORK.env` by convention: `just c
   1. Write the config, as [example.env](example.env) does for `vivendi` at site 2, the hub: the network's name `NETWORK`, this site's `SUBNET` and `TUNNEL_IP`, the whole network's `NETWORK_SUBNET`, and, at the hub only, `PORT`.
   2. `just config=FILE build key` makes the private key as podman secret `wireguard-NETWORK` and prints the public key.
   3. Write the peers file: at the hub, a `[Peer]` for each other site, with its key and subnet, as [example.peers](example.peers) does; at another site, one for the hub, with its key, `NETWORK_SUBNET` as `AllowedIPs`, its host and port as `Endpoint`, and `PersistentKeepalive = 25`.
-  4. `just config=FILE mknet run`; `just config=FILE status` shows the tunnel. Adding a site changes only the hub's peers file, then `just config=FILE stop run` there.
+  4. `just config=FILE mknet run`; `just config=FILE status` shows the tunnel. Adding a site changes only the hub's peers file, then `just config=FILE run` there, which replaces the running tunnel.
 * **VPN connection:**
   1. `just config=site2-mullvad.env build import mullvad se-sto-wg-011.conf 10.252.2.0/24 10.252.2.2` puts the provider's private key in the secret, and writes `site2-mullvad.env` anew, with the network's name and this site's `SUBNET` and `TUNNEL_IP` as given and the provider's address and DNS, and `site2-mullvad.peers`, with the provider as the one peer.
   2. `just config=site2-mullvad.env mknet run`; `just config=site2-mullvad.env test` prints the provider's address, not this host's.

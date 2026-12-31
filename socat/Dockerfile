@@ -1,6 +1,5 @@
 FROM docker.io/library/alpine:latest
 
-RUN set -eux && \
-    apk --update --no-cache add socat
+RUN apk add --no-cache socat
 
 ENTRYPOINT ["socat"]

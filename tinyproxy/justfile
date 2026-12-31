@@ -21,7 +21,7 @@ build:
 start: run
 
 run:
-    podman run --detach --restart unless-stopped \
+    podman run --detach --replace --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
         {{prepend("--network=", networks)}} \
         {{image}}
@@ -29,18 +29,12 @@ run:
 test PROXY:
     podman run --rm docker.io/curlimages/curl -x http://{{PROXY}}:{{port}} -s https://ifconfig.io
 
-upgrade:
-    -just stop
-    -just rmimage
-    just config={{config}} build run
+upgrade: build run
 
-destroy:
-    -just stop
-    -just rmimage
+destroy: stop rmimage
 
 stop:
-    -podman stop {{app}}
-    podman rm {{app}}
+    podman rm --force --ignore {{app}}
 
 rmimage:
-    podman rmi {{image}}
+    podman rmi --ignore {{image}}

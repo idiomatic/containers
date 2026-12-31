@@ -6,6 +6,7 @@ hostname := app
 config   := ""
 set dotenv-path := config
 set dotenv-override
+users    := file_stem(config) + ".users"
 networks := env("NETWORKS")
 
 #TODO more "zfs-y" switch
@@ -47,11 +48,11 @@ mkzfs:
     zfs create {{zfsdataset-app}}
     cp smb.conf {{confdir}}/
     mkdir -p {{var}}/private && chmod og= {{var}}/private
-    zfs list {{zfsdataset-home}}        > /dev/null || zfs create {{zfsdataset-home}}
-    zfs list {{zfsdataset-timemachine}} > /dev/null || zfs create {{zfsdataset-timemachine}}
-    zfs list {{zfsdataset-shared}}      > /dev/null || zfs create {{zfsdataset-shared}}
-    zfs list {{zfsdataset-downloads}}   > /dev/null || zfs create {{zfsdataset-downloads}}
-    zfs list {{zfsdataset-review}}      > /dev/null || zfs create {{zfsdataset-review}}
+    zfs create -p {{zfsdataset-home}}
+    zfs create -p {{zfsdataset-timemachine}}
+    zfs create -p {{zfsdataset-shared}}
+    zfs create -p {{zfsdataset-downloads}}
+    zfs create -p {{zfsdataset-review}}
 
 mkvolume:
     podman volume create {{confdir}}
@@ -66,7 +67,7 @@ mkvolume:
 start: run
 
 run:
-    podman run --detach --restart unless-stopped \
+    podman run --detach --replace --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
         --network=podman {{prepend("--network=", networks)}} \
         --publish 139:139 \
@@ -82,22 +83,15 @@ run:
         --tmpfs /tmpfs:size=4g,mode=1777 \
         {{image}}
 
-upgrade:
-    -just stop
-    -just rmimage
-    just config={{config}} build run readdusers
+upgrade: build run readdusers
 
-destroy:
-    -just stop
-    -just rmimage
-    -just rmpersistence
+destroy: stop rmimage rmpersistence
 
 stop:
-    -podman stop {{app}}
-    podman rm {{app}}
+    podman rm --force --ignore {{app}}
 
 rmimage:
-    podman rmi {{image}}
+    podman rmi --ignore {{image}}
 
 rmpersistence:
     @just rm{{persistence}}
@@ -135,15 +129,11 @@ addpdb PDBLISTING:
     done
     echo "{{PDBLISTING}}" | podman exec -i {{app}} pdbedit -i smbpasswd -w
 
-# DO NOT COMMIT
-
+# Recreate the accounts listed in the users file, one USER:UID per line, in a new
+# container; samba keeps their passwords in its var volume.
 readdusers:
-    @just readduser media 1002
-    @just readduser brian 1027
-    @just readduser kazuko 1029
-    @just readduser muggle 1030
-    @just readduser rnesius 1031
-    @just readduser bench 1032
-
-readduser USER ID:
-    podman exec -i samba adduser -D -u {{ID}} -G samba -s /bin/true -h /tank/home/{{USER}} -g {{USER}} {{USER}}
+    #!/bin/sh
+    set -eu
+    while IFS=: read -r user uid; do
+        podman exec {{app}} adduser -D -u "$uid" -G samba -s /bin/true -h "/tank/home/$user" -g "$user" "$user"
+    done <{{users}}

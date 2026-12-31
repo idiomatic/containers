@@ -3,7 +3,7 @@ FROM docker.io/library/alpine:latest
 ENV GID=1000
 
 RUN set -eux && \
-    apk --update --no-cache add samba && \
+    apk add --no-cache samba && \
     addgroup -S -g $GID samba && \
     mkdir -m 1775 -p /usr/share/samba && \
     chgrp samba /usr/share/samba

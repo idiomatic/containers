@@ -35,7 +35,7 @@ mkzfs:
     zfs create {{zfsdataset-app}}
     mkdir -p {{confdir}}
     cp Caddyfile {{confdir}}/
-    zfs list {{zfsdataset-shared}} > /dev/null || zfs create {{zfsdataset-shared}}
+    zfs create -p {{zfsdataset-shared}}
 
 mkvolume:
     podman volume create {{confdir}}
@@ -45,7 +45,7 @@ mkvolume:
 start: run
 
 run:
-    podman run --detach --restart unless-stopped \
+    podman run --detach --replace --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
         --network=podman {{prepend("--network=", networks)}} \
         --cap-add NET_ADMIN \
@@ -59,22 +59,15 @@ run:
 reload:
     podman exec {{app}} caddy reload --config /etc/caddy/Caddyfile
 
-upgrade:
-    -just stop
-    -just rmimage
-    just config={{config}} build run
+upgrade: build run
 
-destroy:
-    -just stop
-    -just rmimage
-    -just rmpersistence
+destroy: stop rmimage rmpersistence
 
 stop:
-    -podman stop {{app}}
-    podman rm {{app}}
+    podman rm --force --ignore {{app}}
 
 rmimage:
-    podman rmi {{image}}
+    podman rmi --ignore {{image}}
 
 rmpersistence:
     @just rm{{persistence}}

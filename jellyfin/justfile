@@ -32,8 +32,8 @@ mkpersistence:
 mkzfs:
     zfs create {{zfsdataset-app}}
     mkdir -p {{config}} {{cache}}
-    zfs list {{zfsdataset-shared}}    > /dev/null || zfs create {{zfsdataset-shared}}
-    zfs list {{zfsdataset-downloads}} > /dev/null || zfs create {{zfsdataset-downloads}}
+    zfs create -p {{zfsdataset-shared}}
+    zfs create -p {{zfsdataset-downloads}}
 
 mkvolume:
     podman volume create {{config}}
@@ -44,7 +44,7 @@ mkvolume:
 start: run
 
 run:
-    podman run --detach --restart unless-stopped \
+    podman run --detach --replace --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
         --user $(id -u):$(id -g) --userns keep-id \
         --publish {{port}}:8096/tcp \
@@ -56,22 +56,15 @@ run:
         {{image}}
     @#--mount type=bind,source={{shared}},destination=/media,ro=true,relabel=private
 
-upgrade:
-    -just stop
-    -just rmimage
-    just build run
+upgrade: build run
 
-destroy:
-    -just stop
-    -just rmimage
-    -just rmpersistence
+destroy: stop rmimage rmpersistence
 
 stop:
-    -podman stop {{app}}
-    podman rm {{app}}
+    podman rm --force --ignore {{app}}
 
 rmimage:
-    podman rmi {{image}}
+    podman rmi --ignore {{image}}
 
 rmpersistence:
     @just rm{{persistence}}

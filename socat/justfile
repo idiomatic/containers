@@ -29,21 +29,17 @@ run:
     for n in $NETWORKS; do set -- "$@" --network "$n"; done
     # Only this site's LAN needs a host port; peer sites come in by their tunnel.
     [ -z "$PUBLISH" ] || set -- "$@" --publish "$PUBLISH:$LISTEN"
-    podman run --detach --restart unless-stopped \
+    podman run --detach --replace --restart unless-stopped \
         --name {{name}} --hostname {{name}} \
         "$@" \
         {{image}} "TCP-LISTEN:$LISTEN,fork,reuseaddr${BIND:+,bind=$BIND}" "TCP:$TARGET"
 
-upgrade:
-    -just config={{config}} stop
-    just config={{config}} build run
+upgrade: build run
 
 stop:
-    -podman stop {{name}}
-    podman rm {{name}}
+    podman rm --force --ignore {{name}}
 
-destroy:
-    -just config={{config}} stop
+destroy: stop rmimage
 
 rmimage:
-    podman rmi {{image}}
+    podman rmi --ignore {{image}}
