@@ -4,7 +4,7 @@ Relays one TCP port into a container network whose containers can't publish port
 
 ## Usage
 
-1. **Config:** copy [example.env](example.env) to `RELAY.env`: the networks to join, each with the relay's address on it (`NETWORKS`, as `vivendi:ip=10.250.2.11`), the port (`LISTEN`), the host port for this site's LAN (`PUBLISH`), the address to listen on if only the LAN connects (`BIND`), and the address to reach (`TARGET`, here or at a peer site).
+1. **Config:** write `RELAY.env`, as [transmission.env](transmission.env) does for site 2's transmission relay: the networks to join, each with the relay's address on it (`NETWORKS`, as `vivendi:ip=10.250.2.11`), the port (`LISTEN`), the host port for this site's LAN (`PUBLISH`), the address to listen on if only the LAN connects (`BIND`), and the address to reach (`TARGET`, here or at a peer site).
 2. **Run:** `just build run RELAY`.
 
 ## Config
