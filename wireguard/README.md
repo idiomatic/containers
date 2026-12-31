@@ -20,7 +20,7 @@ With `CONFIG` a config's name, `siteN-NETWORK` by convention (`site1-vivendi`), 
   1. `just build import site2-mullvad mullvad se-sto-wg-011.conf 10.252.2.0/24 10.252.2.2` puts the provider's private key in the secret, and writes `site2-mullvad.env` anew, with the network's name and this site's `SUBNET` and `TUNNEL_IP` as given and the provider's address and DNS, and `site2-mullvad.peers`, with the provider as the one peer.
   2. `just mknet site2-mullvad run site2-mullvad`; `just test site2-mullvad` prints the provider's address, not this host's.
 * **Apps:** attach at their last octet in [Addresses](#addresses) on this site's subnet.
-* **Outside access:** one [socat](../socat/README.md) relay per app port, for example `NETWORKS="mullvad:ip=10.252.2.10"`, `LISTEN=8080`, `PUBLISH=8080`, `TARGET=10.252.2.20:8888` for tinyproxy at site 2.
+* **Outside access:** one [socat](../socat/README.md) relay per app port, for example `NETWORKS="mullvad:ip=10.252.2.10"`, `LISTEN=8080`, `PUBLISH=8080`, `TARGET=10.252.2.20:8080` for tinyproxy at site 2.
 * **Shared by several sites:** an app on a site network joins each network that needs it, at the same host part on each (samba `10.250.2.22` and `10.251.2.22`); an app on a VPN network stays there, since a site network would give it the container network's DNS outside the tunnel, and one relay serves it to every network, for example `NETWORKS="mullvad:ip=10.252.2.11 vivendi:ip=10.250.2.11 spaceward:ip=10.251.2.11"`. Either way the networks stay apart: neither forwards between them.
 
 ## Config

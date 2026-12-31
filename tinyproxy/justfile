@@ -1,7 +1,6 @@
 app      := "tinyproxy"
 image    := "docker.io/vimagick/tinyproxy:latest"
 hostname := app
-# Clients use the relays' port, 8080; tinyproxy itself listens on 8888.
 port     := "8080"
 
 [private]
@@ -25,6 +24,7 @@ run CONFIG:
     for n in $NETWORKS; do set -- "$@" --network "$n"; done
     podman run --detach --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} "$@" \
+        --volume ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro,Z \
         {{image}}
 
 test PROXY:

@@ -98,7 +98,7 @@
 <text x="939.5" y="450" class="t s" text-anchor="middle">spaceward 10.251.2.2</text>
 <rect x="430" y="96" width="100" height="58" rx="5" class="box mullvad"/>
 <text x="480.0" y="114" class="t b" text-anchor="middle">tinyproxy</text>
-<text x="480.0" y="128" class="t s" text-anchor="middle">:8888</text>
+<text x="480.0" y="128" class="t s" text-anchor="middle">:8080</text>
 <text x="480.0" y="142" class="t s" text-anchor="middle">10.252.2.20</text>
 <line x1="480" y1="154" x2="480" y2="180" class="wire"/>
 <circle cx="480" cy="180" r="4.5" class="dot mullvad"/>
@@ -154,7 +154,7 @@
 <text x="1104.5" y="450" class="t s" text-anchor="middle">spaceward 10.251.3.2</text>
 <rect x="1047" y="96" width="125" height="58" rx="5" class="box nordvpn"/>
 <text x="1109.5" y="114" class="t b" text-anchor="middle">tinyproxy</text>
-<text x="1109.5" y="128" class="t s" text-anchor="middle">:8888</text>
+<text x="1109.5" y="128" class="t s" text-anchor="middle">:8080</text>
 <text x="1109.5" y="142" class="t s" text-anchor="middle">10.253.3.20</text>
 <line x1="1109" y1="154" x2="1109" y2="180" class="wire"/>
 <circle cx="1109" cy="180" r="4.5" class="dot nordvpn"/>
