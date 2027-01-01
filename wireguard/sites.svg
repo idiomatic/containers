@@ -125,7 +125,7 @@
 <text x="670" y="487" class="t s" text-anchor="middle"><tspan class="b">zsmbd</tspan> :4450</text>
 <text x="670" y="501" class="t s" text-anchor="middle"><tspan class="b">znfsd</tspan> :2049 :20048</text>
 <text x="670" y="515" class="t s" text-anchor="middle"><tspan class="b">caddy</tspan> :80 :443</text>
-<text x="670" y="529" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :8080 :9091 → .9</text>
+<text x="670" y="529" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :8080 :9091 → .2.9</text>
 <text x="670" y="543" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :1445 :873 → .3.44</text>
 <line x1="670" y1="180" x2="670" y2="455" class="wire"/>
 <line x1="670" y1="555" x2="670" y2="570" class="wire"/>
@@ -158,7 +158,7 @@
 <text x="1550" y="480" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :445 :80 :443 → .2.8</text>
 <text x="1550" y="494" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :9091 :4450 → .2.8</text>
 <text x="1550" y="508" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :2049 :20048 → .2.8</text>
-<text x="1550" y="522" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :8080 → .9</text>
+<text x="1550" y="522" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :8080 → .3.9</text>
 <text x="1550" y="536" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :1445 :873 → .1.189</text>
 <line x1="1550" y1="180" x2="1550" y2="462" class="wire"/>
 <line x1="1550" y1="548" x2="1550" y2="570" class="wire"/>
