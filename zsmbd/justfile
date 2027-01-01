@@ -57,14 +57,12 @@ stop:
 rmimage:
     podman rmi --ignore {{image}}
 
-# Any zsmbd command on the config, whether or not serve runs, which hears changes at once:
-# `just cli set encrypt yes`, `just cli share`; with the shares mounted, where share checks paths.
+# `just cli set encrypt yes`, `just cli share`
 cli *ARGS:
     podman run --rm --interactive $([ -t 0 ] && echo --tty) --volume zsmbd-config:/etc/zsmbd:z \
         --volume shared:/tank/shared --volume downloads:/tank/downloads --volume review:/tank/review \
         {{image}} --config {{conf}} {{ARGS}}
 
-# Prompts for the password, or reads it from stdin.
 adduser USER:
     @just cli user {{USER}} passwd
 
@@ -82,13 +80,11 @@ mkdataset NAME:
 rmdataset NAME:
     {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
 
-# On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
 [private]
 mkvolume NAME DIR:
     {{ if zfs == pool { "mkdir -p /" + pool / DIR } else { "" } }}
     podman volume create --ignore {{ if zfs == pool { "--opt type=none --opt o=bind --opt device=/" + pool / DIR } else { "" } }} {{NAME}}
 
-# --force also removes any container still using the volume.
 [private]
 rmvolume NAME:
     podman volume rm --force {{NAME}}

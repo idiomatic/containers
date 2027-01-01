@@ -47,9 +47,6 @@ stop:
 rmimage:
     podman rmi --ignore {{image}}
 
-# The account and export tools edit /etc/znfsd; `just run` applies them, and clients pause rather than remount.
-
-# A user writers= and readers= may name, by the UID clients send.
 adduser USER UID:
     echo "{{USER}}:{{UID}}" >>"$(podman volume mount znfsd-config)"/users
 
@@ -59,7 +56,8 @@ deluser USER:
 users:
     @cat "$(podman volume mount znfsd-config)"/users
 
-# One rule, PATH[:OPTION,...[:CLIENT,...]], as serve takes it: `just addexport '/tank/shared:writers=art+hal:172.16.0.0/24'`.
+# RULE ::= PATH[:OPTION,...[:CLIENT,...]]
+# `just addexport '/tank/shared:writers=art+hal:172.16.0.0/24'`
 addexport RULE:
     echo '{{RULE}}' >>"$(podman volume mount znfsd-config)"/exports
 
@@ -77,13 +75,11 @@ mkdataset NAME:
 rmdataset NAME:
     {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
 
-# On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
 [private]
 mkvolume NAME DIR:
     {{ if zfs == pool { "mkdir -p /" + pool / DIR } else { "" } }}
     podman volume create --ignore {{ if zfs == pool { "--opt type=none --opt o=bind --opt device=/" + pool / DIR } else { "" } }} {{NAME}}
 
-# --force also removes any container still using the volume.
 [private]
 rmvolume NAME:
     podman volume rm --force {{NAME}}

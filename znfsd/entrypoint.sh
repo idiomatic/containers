@@ -1,6 +1,4 @@
 #!/bin/sh
-# znfsd stores nothing, so /etc/znfsd holds its accounts (users: USER:UID), for the names
-# writers= and readers= give, and its exports (exports: one rule per line, # for comments).
 set -euf
 while IFS=: read -r user uid; do
     id "$user" >/dev/null 2>&1 ||
