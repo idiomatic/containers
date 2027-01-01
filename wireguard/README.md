@@ -84,6 +84,12 @@ Apps take distinct octets, so none shadows another,[^agent-app-octets] each endi
 * **Keys:** podman secret `wireguard-NETWORK`, mounted mode 0400; never in a file here, argv, or the environment.
 * **Prior art:** replaces a `jordanpotter/wireguard` container whose apps shared its network namespace.
 
+## Diagram
+
+* **Grid:** in [sites.svg](sites.svg), every line and every box's center, but not the site backgrounds, sits on a grid of columns 110 px apart (x = 100 + 110n) and rows 65 px apart (y = 50 + 65n), for a consistent layout.[^user-diagram-grid]
+  * **Rows:** network lines on every other row (VPN 180, walkabout 310, spaceward 440, LAN 570, Internet 765); boxes hanging between networks on the rows between; NAT routers on 700, the site backgrounds' bottom edge.[^agent]
+  * **Columns:** each vertical line gets its own, unless two meet no network in common.[^agent]
+
 ## Limits
 
 * **Limit:** the host is `.1` on every network, so its services on every interface are reachable; acceptable on a trusted host.
@@ -102,4 +108,5 @@ Apps take distinct octets, so none shadows another,[^agent-app-octets] each endi
 [^user-octet-sync]: The user's choice, 2026-12-30: relays in the apps' order, with matching last digits; the agent moved the apps from `.10`–`.13` to `.13`–`.16` to allow it, and to `.20`–`.23` when relays moved to `.10`.
 [^user-config-locality]: The user's choice, 2026-12-30: each site's config beside the code it configures, with no `local/` directory and no site setting in the justfiles.
 [^user-config-var]: The user's proposal, 2026-12-30: `just config=FILE` in place of a `CONFIG` parameter on each recipe, so `just` itself loads the file.
+[^user-diagram-grid]: The user's request, 2027-01-01: a coarse rectangular grid for lines and box centers.
 [^agent]: Suggested by an agent, with no source.
