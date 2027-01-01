@@ -2,11 +2,10 @@ set lazy
 
 app      := "tinyproxy"
 image    := app
-hostname := app
 config   := ""
 set dotenv-path := config
 set dotenv-override
-networks := env("NETWORKS")
+pod      := env("POD")
 port     := "8080"
 
 [private]
@@ -22,8 +21,7 @@ start: run
 
 run:
     podman run --detach --replace --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} \
-        {{prepend("--network=", networks)}} \
+        --name {{app}} --pod={{pod}} \
         {{image}}
 
 test PROXY:

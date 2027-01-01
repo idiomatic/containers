@@ -2,11 +2,12 @@ set lazy
 
 app      := "caddy"
 image    := "docker.io/library/caddy:latest"
-hostname := app
 config   := ""
 set dotenv-path := config
 set dotenv-override
-networks := env("NETWORKS", "")
+pod      := env("POD", "")
+# In a pod, the pod publishes the ports.
+attach   := if pod == "" { "--hostname=" + app + " --network=podman --publish=80:80 --publish=443:443 --publish=443:443/udp" } else { "--pod=" + pod }
 
 pool := "tank"
 zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
@@ -31,12 +32,8 @@ start: run
 
 run: volumes
     podman run --detach --replace --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} \
-        --network=podman {{prepend("--network=", networks)}} \
+        --name {{app}} {{attach}} \
         --cap-add NET_ADMIN \
-        --publish 80:80 \
-        --publish 443:443 \
-        --publish 443:443/udp \
         --volume caddy-config:/etc/caddy \
         --volume shared:/usr/share/{{app}} \
         {{image}}

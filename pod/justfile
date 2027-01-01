@@ -1,0 +1,26 @@
+set lazy
+
+config := ""
+set dotenv-path := config
+set dotenv-override
+name     := file_stem(config)
+networks := env("NETWORKS")
+publish  := env("PUBLISH", "")
+
+[private]
+default:
+    @just --list
+
+# Recreating a pod removes its containers; rerun each one's run.
+run:
+    podman pod create --replace --name {{name}} --hostname {{name}} \
+        {{prepend("--network=", networks)}} \
+        {{prepend("--publish=", publish)}}
+
+start: run
+
+stop:
+    podman pod rm --force --ignore {{name}}
+
+ps:
+    @podman ps --pod --filter pod={{name}}

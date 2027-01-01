@@ -2,12 +2,13 @@ set lazy
 
 app      := "zsmbd"
 image    := app
-hostname := app
 config   := ""
 set dotenv-path := config
 set dotenv-override
-networks := env("NETWORKS", "")
+pod      := env("POD", "")
 port     := env("PORT", "445")
+# In a pod, the pod publishes the port.
+attach   := if pod == "" { "--hostname=" + app + " --network=podman --publish=" + port + ":" + port } else { "--pod=" + pod }
 uid      := "1000"
 gid      := "1000"
 conf     := "/etc/zsmbd/zsmbd.conf"
@@ -38,14 +39,12 @@ start: run
 
 run: volumes
     podman run --detach --replace --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} \
-        --network=podman {{prepend("--network=", networks)}} \
-        --publish {{port}}:445 \
+        --name {{app}} {{attach}} \
         --volume zsmbd-config:/etc/zsmbd:z \
         --volume shared:/tank/shared \
         --volume downloads:/tank/downloads \
         --volume review:/tank/review \
-        {{image}} --config {{conf}} serve --run-as zsmbd
+        {{image}} --config {{conf}} serve --smb {{port}} --run-as zsmbd
 
 upgrade: build run
 

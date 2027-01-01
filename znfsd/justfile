@@ -5,7 +5,9 @@ image    := app
 config   := ""
 set dotenv-path := config
 set dotenv-override
-networks := env("NETWORKS", "")
+pod      := env("POD", "")
+# In a pod, the pod publishes the ports.
+attach   := if pod == "" { "--network=podman --publish=2049:2049 --publish=20048:20048" } else { "--pod=" + pod }
 uid      := "1000"
 gid      := "1000"
 
@@ -34,10 +36,7 @@ start: run
 # No portmapper, so clients name the ports: mount -o vers=3,nolock,port=2049,mountport=20048.
 run: volumes
     podman run --detach --replace --restart unless-stopped \
-        --name {{app}} \
-        --network=podman {{prepend("--network=", networks)}} \
-        --publish 2049:2049 \
-        --publish 20048:20048 \
+        --name {{app}} {{attach}} \
         --volume znfsd-config:/etc/znfsd:z \
         --volume shared:/tank/shared \
         --volume downloads:/tank/downloads \

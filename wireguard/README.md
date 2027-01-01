@@ -20,9 +20,9 @@ Each command names its config, `siteN-NETWORK.env` by convention: `just config=F
 * **VPN connection:**
   1. `just config=site2-mullvad.env build import mullvad se-sto-wg-011.conf 10.252.2.0/24 10.252.2.2` stores the provider's key and writes the config and peers file.
   2. `just config=site2-mullvad.env mknet run`; `test` prints the provider's address.
-* **Apps:** attach at their octet in [Addresses](#addresses).
-* **Outside access:** one socat relay per app port.
-* **Shared by several sites:** an app joins each site network at the same octet; an app on a VPN network stays there, since a site network's DNS resolves outside the tunnel, and its relay joins every network. Nothing forwards between networks.
+* **Apps:** join their site's pod, which joins the networks, at the octet in [Addresses](#addresses).
+* **Outside access:** one socat relay per app port, in the same pod.
+* **Shared by several sites:** the site pod joins each site network; an app on a VPN network stays in its VPN pod, on that network alone, since a site network's DNS resolves outside the tunnel and podman's default network leads to the LAN, and the site pod's relays reach it. Nothing forwards between networks.
 
 ## Config
 
@@ -40,31 +40,18 @@ Each command names its config, `siteN-NETWORK.env` by convention: `just config=F
 
 ## Addresses
 
-A container's last octet is the same in every network, by convention:
+Each site's apps and relays share one [pod](../pod/README.md), so one address, with the same last octet in every network and on the LAN's host:[^user-pod-octets]
 
 | Last octet | Who | Networks | Set in |
 |---|---|---|---|
 | `.1` | the host's bridge | every network | podman |
 | `.2` | the wireguard tunnel | every wireguard network | `TUNNEL_IP` |
-| `.3`–`.9` | reserved for more tunnels | | |
-| `.10` | tinyproxy relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS`[^user-relay-10] |
-| `.11` | transmission relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.12` | samba relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.13` | caddy-http relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.14` | caddy-https relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.15` | nas relay (SMB) | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.16` | nas-rsync relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.17` | zsmbd relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.18` | znfsd-nfs relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.19` | znfsd-mount relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.20` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | `NETWORKS` in its config ([example](../tinyproxy/example.env)) |
-| `.21` | transmission | `mullvad` | `NETWORKS` in its config ([example](../transmission/example.env)) |
-| `.22` | samba | site networks (`walkabout`, `spaceward`) | `NETWORKS` in its config ([example](../samba/example.env)) |
-| `.23` | caddy | site networks | `NETWORKS` in its config ([example](../caddy/example.env)) |
-| `.24` | zsmbd | site networks | `NETWORKS` in its config ([example](../zsmbd/example.env)) |
-| `.25` | znfsd | site networks | `NETWORKS` in its config ([example](../znfsd/example.env)) |
+| `.8` | site 2's pod | `walkabout`, `spaceward`, `mullvad`, and podman's default (`10.88.255.8`) | [pod](../pod/README.md)'s `NETWORKS` |
+| `.9` | a VPN site's VPN pod: tinyproxy, and transmission at site 2 | its VPN network alone (`mullvad`, `nordvpn`) | [pod](../pod/README.md)'s `NETWORKS` |
+| `.33` | site 1's pod | `walkabout` and podman's default | [pod](../pod/README.md)'s `NETWORKS` |
+| `.44` | site 3's pod | `spaceward`, `nordvpn`, and podman's default | [pod](../pod/README.md)'s `NETWORKS` |
 
-Apps take distinct octets, so none shadows another,[^agent-app-octets] each ending in its relay's digit.[^user-octet-sync] A relay's `BIND` is `10.88.255.N` on podman's default network, N its octet, far from podman's assignments from the bottom.[^agent-bind-255]
+Each octet matches the site's container host on its LAN (172.16.0.8 at site 2). A pod's containers share its ports, so no two listen on one: zsmbd and its relays use 4450 beside samba's 445, and the NAS relays 1445.[^user-pod-octets]
 
 ## Design
 
@@ -86,7 +73,7 @@ Apps take distinct octets, so none shadows another,[^agent-app-octets] each endi
 
 ## Diagram
 
-* **Grid:** in [sites.svg](sites.svg), every line and every box's center, but not the site backgrounds, sits on a grid of columns 110 px apart (x = 100 + 110n) and rows 65 px apart (y = 50 + 65n), for a consistent layout.[^user-diagram-grid]
+* **Grid:** in [sites.svg](sites.svg), every line and every box's center, but not the site backgrounds, sits on a grid of columns 110 px apart (x = 120 + 110n) and rows 65 px apart (y = 50 + 65n), for a consistent layout.[^user-diagram-grid]
   * **Rows:** network lines on every other row (VPN 180, walkabout 310, spaceward 440, LAN 570, Internet 765); boxes hanging between networks on the rows between; NAT routers on 700, the site backgrounds' bottom edge.[^agent]
   * **Columns:** each vertical line gets its own, unless two meet no network in common.[^agent]
 
@@ -102,10 +89,7 @@ Apps take distinct octets, so none shadows another,[^agent-app-octets] each endi
 * **Needs:** WireGuard in the host kernel, netavark 1.8+ (`isolate=strict`), podman 4.7+ (`--route`).
 * **Tested:** in Alpine 3.25.1 VMs (podman 6.2.1, netavark 2.1.0, just 1.59.0): three sites through a hub, recovery 233 s after recreating the hub's tunnel, relays, samba through a relay, and a stand-in VPN provider with DNS redirection and the kill switch (provider or tunnel down); re-dial in Alpine 3.24 (podman 5.8). Not against Mullvad.
 
-[^user-relay-10]: The user's choice, 2026-12-30: relays from `.10`, leaving `.3`–`.9` for more tunnels, each relayed port at the same octet at every site.
-[^agent-app-octets]: Suggested by an agent, 2026-12-30, when samba and caddy moved from `.10` and `.11`, which tinyproxy and transmission hold, to `.12` and `.13`.
-[^agent-bind-255]: Suggested by an agent, 2026-12-30, with no source.
-[^user-octet-sync]: The user's choice, 2026-12-30: relays in the apps' order, with matching last digits; the agent moved the apps from `.10`–`.13` to `.13`–`.16` to allow it, and to `.20`–`.23` when relays moved to `.10`.
+[^user-pod-octets]: The user's choice, 2027-01-01: apps whose ports don't clash share one address per site, the container host's LAN octet (.33, .8, .44), and a VPN pod takes a free single digit, `.9`; replaces an octet per app and relay (`.10`–`.25`).
 [^user-config-locality]: The user's choice, 2026-12-30: each site's config beside the code it configures, with no `local/` directory and no site setting in the justfiles.
 [^user-config-var]: The user's proposal, 2026-12-30: `just config=FILE` in place of a `CONFIG` parameter on each recipe, so `just` itself loads the file.
 [^user-diagram-grid]: The user's request, 2027-01-01: a coarse rectangular grid for lines and box centers.

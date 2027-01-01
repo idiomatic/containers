@@ -2,11 +2,12 @@ set lazy
 
 app      := "samba"
 image    := app
-hostname := app
 config   := ""
 set dotenv-path := config
 set dotenv-override
-networks := env("NETWORKS", "")
+pod      := env("POD", "")
+# In a pod, the pod publishes the ports.
+attach   := if pod == "" { "--hostname=" + app + " --network=podman --publish=139:139 --publish=445:445 --publish=137-138:137-138/udp" } else { "--pod=" + pod }
 
 pool := "tank"
 zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
@@ -37,11 +38,7 @@ start: run
 
 run: volumes
     podman run --detach --replace --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} \
-        --network=podman {{prepend("--network=", networks)}} \
-        --publish 139:139 \
-        --publish 445:445 \
-        --publish 137-138:137-138/udp \
+        --name {{app}} {{attach}} \
         --volume samba-config:/etc/samba:Z \
         --volume samba-var:/var/lib/{{app}}:Z \
         --volume home:/tank/home \

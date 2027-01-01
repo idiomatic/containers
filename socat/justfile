@@ -21,15 +21,10 @@ start: run
 run:
     #!/bin/sh
     set -eu
-    # A relay for this site's LAN alone listens only on its fixed address on the
-    # default network, where the host port leads, so peer sites can't connect.
-    if [ -n "$BIND" ]; then set -- --network "podman:ip=$BIND"; else set -- --network podman; fi
-    for n in $NETWORKS; do set -- "$@" --network "$n"; done
-    # Only this site's LAN needs a host port; peer sites come in by their tunnel.
-    [ -z "$PUBLISH" ] || set -- "$@" --publish "$PUBLISH:$LISTEN"
+    # A relay for this site's LAN alone listens only on the pod's address on the
+    # default network, where the host ports lead, so peer sites can't connect.
     podman run --detach --replace --restart unless-stopped \
-        --name {{name}} --hostname {{name}} \
-        "$@" \
+        --name {{name}} --pod "$POD" \
         {{image}} "TCP-LISTEN:$LISTEN,fork,reuseaddr${BIND:+,bind=$BIND}" "TCP:$TARGET"
 
 upgrade: build run

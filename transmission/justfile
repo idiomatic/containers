@@ -2,11 +2,10 @@ set lazy
 
 app      := "transmission"
 image    := app
-hostname := app
 config   := ""
 set dotenv-path := config
 set dotenv-override
-networks := env("NETWORKS")
+pod      := env("POD")
 port     := "9091"
 uid      := "1000"
 gid      := "1000"
@@ -40,13 +39,12 @@ start: run
 
 run: volumes
     podman run --detach --replace --restart unless-stopped \
-        --name {{app}} --hostname {{hostname}} \
-        {{prepend("--network=", networks)}} \
+        --name {{app}} --pod={{pod}} \
         --volume transmission-config:/config:Z \
         --volume transmission-watch:/watch:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
         --volume downloads:/downloads:idmap=uids={{uid}}-0-1\;gids={{gid}}-0-1 \
         {{image}}
-    @echo "reach its web UI through a socat relay to port {{port}} at {{networks}}"
+    @echo "reach its web UI through a socat relay to port {{port}} in pod {{pod}}"
 
 upgrade: build run
 
