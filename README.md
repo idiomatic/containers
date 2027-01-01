@@ -23,6 +23,7 @@ Podman containers for home servers at three sites, one per directory, each drive
 * **`rmshared`:** deletes the data the app shares with other apps, with their datasets on ZFS, and removes any container still using it, after asking; `just --yes rmshared` doesn't ask.
 * **Limit:** on ZFS, `destroy` and `rmshared` fail once their datasets are already gone, since `zfs destroy` refuses a missing dataset.
 * **Limit:** `just -n` doesn't evaluate the ZFS check, so on ZFS its dry run omits the `zfs` commands and the volumes' binds.
+* **Limit:** podman gives an empty volume its mount point's owner, and the image's files there, when a container first mounts it, so an empty shared directory becomes the first app's (zsmbd and znfsd make theirs their run-as user's); directories with files keep their owner (tested on bind volumes).
 
 ## Containers
 
@@ -36,12 +37,10 @@ Podman containers for home servers at three sites, one per directory, each drive
 * **transmission:** a BitTorrent client inside a VPN network, downloading into `/tank/downloads` (`incomplete`, then `complete`) and watching `transmission-watch` for torrent files. Its web UI, on port 9091, is reached through a socat relay.
 * **wireguard:** joins a container network across sites, or sends it out through a VPN provider; see [wireguard/README.md](wireguard/README.md).
 * **zole:** [zole](https://github.com/idiomatic/zole), which punches through the NATs between two peers and tunnels a local service through the hole, built from its `main` (`just build`, or `podman build --build-arg REF=COMMIT .` for another) with Alpine's Zig. `just run ARGS…` runs it in the foreground on the host's network, so the NAT sees the host's own ports. Limit: Apple's `container` (macOS) has no host network, and its NAT changes the ports, so zole in it doesn't get through; a `--birthday=hard` punch from it reached the peer, which then carried no data.
-* **znfsd:** [znfsd](https://github.com/idiomatic/znfsd), an NFS v3 server, built from its `main` (`just build`, or `podman build --build-arg REF=COMMIT .` for another) with Alpine's Zig. Only the image so far: running it (exports, ports, `--run-as`) isn't set up yet.
-* **zsmbd:** [zsmbd](https://github.com/idiomatic/zsmbd), an SMB 3.1.1 server, built the same way with `-Dcpu=native`, so signing and encryption use the building host's hardware AES and the image runs only on CPUs like it. Only the image so far, as for znfsd.
+* **znfsd:** [znfsd](https://github.com/idiomatic/znfsd), an NFS v3 server, built from its `main` (`--build-arg REF=COMMIT` for another) with Alpine's Zig. It serves the rules in `/tank/znfsd/exports` (one per line; `addexport RULE`, `delexport PATH`, `exports`) from `/tank/shared`, `downloads`, and `review`, as user `znfsd` (`uid` and `gid`, default 1000), on ports 2049 and 20048 without a portmapper, so clients name them (`mount -o vers=3,nolock,port=2049,mountport=20048`). Its accounts, the names rules' `writers=` and `readers=` may give, are in `/tank/znfsd/users` (`USER:UID`; `adduser USER UID`, `deluser`, `users`). Edits apply at the next `just run`; a rule naming a missing user keeps it from starting.
+* **zsmbd:** [zsmbd](https://github.com/idiomatic/zsmbd), an SMB 3.1.1 server, built the same way with `-Dcpu=native`, so signing and encryption use the building host's hardware AES, and the image runs only on CPUs like it. It shares `/tank/shared`, `downloads`, and `review` as Shared, Downloads, and Review, as user `zsmbd` (`uid` and `gid`, default 1000), on host port `port` (default 445; another beside samba). Its users, shares, and settings are in `/tank/zsmbd/zsmbd.conf`: `adduser USER` (prompts for the password, or reads it from stdin), `deluser`, `users`, and `cli ARGS…` for any other zsmbd command; a running server applies changes at once.
 
 ## Todo
 
-* zsmbd
-* znfsd
 * drey (buddyshare)
 * configurator

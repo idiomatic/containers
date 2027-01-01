@@ -1,16 +1,89 @@
 app   := "znfsd"
 image := app
+uid   := "1000"
+gid   := "1000"
+
+pool := "tank"
+zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
 
 [private]
 default:
     @just --list
 
+all: build setup run
+
 build:
-    podman build --tag {{image}} .
+    podman build --tag {{image}} --build-arg UID={{uid}} --build-arg GID={{gid}} .
 
-upgrade: build
+setup: (mkdataset app) (mkdataset "shared") (mkdataset "downloads") (mkdataset "review") \
+       (mkvolume "znfsd-config" app) (mkvolume "shared" "shared") (mkvolume "downloads" "downloads") (mkvolume "review" "review")
+    touch "$(podman volume mount znfsd-config)"/users "$(podman volume mount znfsd-config)"/exports
 
-destroy: rmimage
+start: run
+
+# No portmapper, so clients name the ports: mount -o vers=3,nolock,port=2049,mountport=20048.
+run:
+    podman run --detach --replace --restart unless-stopped \
+        --name {{app}} \
+        --publish 2049:2049 \
+        --publish 20048:20048 \
+        --volume znfsd-config:/etc/znfsd:z \
+        --volume shared:/tank/shared \
+        --volume downloads:/tank/downloads \
+        --volume review:/tank/review \
+        {{image}}
+
+upgrade: build run
+
+destroy: stop rmimage (rmvolume "znfsd-config") (rmdataset app)
+
+[confirm("Delete the data znfsd shares with other apps (/tank/shared, downloads, and review, ZFS datasets included) and any container using it?")]
+rmshared: (rmvolume "shared") (rmvolume "downloads") (rmvolume "review") \
+          (rmdataset "shared") (rmdataset "downloads") (rmdataset "review")
+
+stop:
+    podman rm --force --ignore {{app}}
 
 rmimage:
     podman rmi --ignore {{image}}
+
+# The account and export tools edit /etc/znfsd; `just run` applies them, and clients pause rather than remount.
+
+# A user writers= and readers= may name, by the UID clients send.
+adduser USER UID:
+    echo "{{USER}}:{{UID}}" >>"$(podman volume mount znfsd-config)"/users
+
+deluser USER:
+    sed -i "/^{{USER}}:/d" "$(podman volume mount znfsd-config)"/users
+
+users:
+    @cat "$(podman volume mount znfsd-config)"/users
+
+# One rule, PATH[:OPTION,...[:CLIENT,...]], as serve takes it: `just addexport '/tank/shared:writers=art+hal:172.16.0.0/24'`.
+addexport RULE:
+    echo '{{RULE}}' >>"$(podman volume mount znfsd-config)"/exports
+
+delexport PATH:
+    sed -i '\|^{{PATH}}\(:\|$\)|d' "$(podman volume mount znfsd-config)"/exports
+
+exports:
+    @cat "$(podman volume mount znfsd-config)"/exports
+
+[private]
+mkdataset NAME:
+    {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
+
+[private]
+rmdataset NAME:
+    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
+
+# On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
+[private]
+mkvolume NAME DIR:
+    {{ if zfs == pool { "mkdir -p /" + pool / DIR } else { "" } }}
+    podman volume create --ignore {{ if zfs == pool { "--opt type=none --opt o=bind --opt device=/" + pool / DIR } else { "" } }} {{NAME}}
+
+# --force also removes any container still using the volume.
+[private]
+rmvolume NAME:
+    podman volume rm --force {{NAME}}

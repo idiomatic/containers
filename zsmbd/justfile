@@ -1,16 +1,94 @@
-app   := "zsmbd"
-image := app
+set lazy
+
+app      := "zsmbd"
+image    := app
+hostname := app
+config   := ""
+set dotenv-path := config
+set dotenv-override
+networks := env("NETWORKS", "")
+port     := "445"
+uid      := "1000"
+gid      := "1000"
+conf     := "/etc/zsmbd/zsmbd.conf"
+
+pool := "tank"
+zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
 
 [private]
 default:
     @just --list
 
+all: build setup run
+
 build:
-    podman build --tag {{image}} .
+    podman build --tag {{image}} --build-arg UID={{uid}} --build-arg GID={{gid}} .
 
-upgrade: build
+setup: (mkdataset app) (mkdataset "shared") (mkdataset "downloads") (mkdataset "review") \
+       (mkvolume "zsmbd-config" app) (mkvolume "shared" "shared") (mkvolume "downloads" "downloads") (mkvolume "review" "review")
+    just cli share Shared /tank/shared
+    just cli share Downloads /tank/downloads
+    just cli share Review /tank/review
 
-destroy: rmimage
+start: run
+
+run:
+    podman run --detach --replace --restart unless-stopped \
+        --name {{app}} --hostname {{hostname}} \
+        --network=podman {{prepend("--network=", networks)}} \
+        --publish {{port}}:445 \
+        --volume zsmbd-config:/etc/zsmbd:z \
+        --volume shared:/tank/shared \
+        --volume downloads:/tank/downloads \
+        --volume review:/tank/review \
+        {{image}} --config {{conf}} serve --run-as zsmbd
+
+upgrade: build run
+
+destroy: stop rmimage (rmvolume "zsmbd-config") (rmdataset app)
+
+[confirm("Delete the data zsmbd shares with other apps (/tank/shared, downloads, and review, ZFS datasets included) and any container using it?")]
+rmshared: (rmvolume "shared") (rmvolume "downloads") (rmvolume "review") \
+          (rmdataset "shared") (rmdataset "downloads") (rmdataset "review")
+
+stop:
+    podman rm --force --ignore {{app}}
 
 rmimage:
     podman rmi --ignore {{image}}
+
+# Any zsmbd command on the config, whether or not serve runs, which hears changes at once:
+# `just cli set encrypt yes`, `just cli share`; with the shares mounted, where share checks paths.
+cli *ARGS:
+    podman run --rm --interactive $([ -t 0 ] && echo --tty) --volume zsmbd-config:/etc/zsmbd:z \
+        --volume shared:/tank/shared --volume downloads:/tank/downloads --volume review:/tank/review \
+        {{image}} --config {{conf}} {{ARGS}}
+
+# Prompts for the password, or reads it from stdin.
+adduser USER:
+    @just cli user {{USER}} passwd
+
+deluser USER:
+    @just cli user {{USER}} del
+
+users:
+    @just cli user
+
+[private]
+mkdataset NAME:
+    {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
+
+[private]
+rmdataset NAME:
+    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
+
+# On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
+[private]
+mkvolume NAME DIR:
+    {{ if zfs == pool { "mkdir -p /" + pool / DIR } else { "" } }}
+    podman volume create --ignore {{ if zfs == pool { "--opt type=none --opt o=bind --opt device=/" + pool / DIR } else { "" } }} {{NAME}}
+
+# --force also removes any container still using the volume.
+[private]
+rmvolume NAME:
+    podman volume rm --force {{NAME}}
