@@ -8,8 +8,6 @@ default:
 build:
     podman build --tag {{image}} .
 
-# The host's network, since the punch relies on the NAT seeing the host's own ports;
-# --init, since zole as PID 1 would ignore Ctrl-C and SIGTERM.
 run *ARGS:
     podman run --rm --init --network host {{image}} {{ARGS}}
 
