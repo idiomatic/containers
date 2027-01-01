@@ -1,7 +1,13 @@
-app   := "znfsd"
-image := app
-uid   := "1000"
-gid   := "1000"
+set lazy
+
+app      := "znfsd"
+image    := app
+config   := ""
+set dotenv-path := config
+set dotenv-override
+networks := env("NETWORKS", "")
+uid      := "1000"
+gid      := "1000"
 
 pool := "tank"
 zfs  := shell('zfs list -H -o name "$1" 2>/dev/null || true', pool)
@@ -29,6 +35,7 @@ start: run
 run: volumes
     podman run --detach --replace --restart unless-stopped \
         --name {{app}} \
+        --network=podman {{prepend("--network=", networks)}} \
         --publish 2049:2049 \
         --publish 20048:20048 \
         --volume znfsd-config:/etc/znfsd:z \

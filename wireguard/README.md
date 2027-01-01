@@ -53,10 +53,15 @@ A container's last octet is the same in every network, by convention:
 | `.14` | caddy-https relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.15` | nas relay (SMB) | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.16` | nas-rsync relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
+| `.17` | zsmbd relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
+| `.18` | znfsd-nfs relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
+| `.19` | znfsd-mount relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.20` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | `NETWORKS` in its config ([example](../tinyproxy/example.env)) |
 | `.21` | transmission | `mullvad` | `NETWORKS` in its config ([example](../transmission/example.env)) |
 | `.22` | samba | site networks (`walkabout`, `spaceward`) | `NETWORKS` in its config ([example](../samba/example.env)) |
 | `.23` | caddy | site networks | `NETWORKS` in its config ([example](../caddy/example.env)) |
+| `.24` | zsmbd | site networks | `NETWORKS` in its config ([example](../zsmbd/example.env)) |
+| `.25` | znfsd | site networks | `NETWORKS` in its config ([example](../znfsd/example.env)) |
 
 Apps take distinct octets, so none shadows another,[^agent-app-octets] each ending in its relay's digit.[^user-octet-sync] A relay's `BIND` is `10.88.255.N` on podman's default network, N its octet, far from podman's assignments from the bottom.[^agent-bind-255]
 
