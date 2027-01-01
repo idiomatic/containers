@@ -92,10 +92,9 @@
 <text x="479" y="587" class="t s b halo" text-anchor="start">LAN 172.16.0.0/24</text>
 <text x="1139" y="197" class="t s b halo" text-anchor="start">nordvpn 10.253.3.0/24</text>
 <text x="1746" y="587" class="t s b halo" text-anchor="end">LAN 172.17.1.0/24</text>
-<rect x="277.5" y="288" width="125" height="44" rx="5" class="box walkabout"/>
-<text x="340" y="306" class="t b" text-anchor="middle">wireguard</text>
-<text x="340" y="320" class="t s" text-anchor="middle">dials site 2</text>
-<line x1="340" y1="332" x2="340" y2="570" class="wire"/>
+<rect x="277.5" y="295" width="125" height="30" rx="5" class="box walkabout"/>
+<text x="340" y="313" class="t b" text-anchor="middle">wireguard</text>
+<line x1="340" y1="325" x2="340" y2="570" class="wire"/>
 <circle cx="340" cy="570" r="4.5" class="dot lan"/>
 <rect x="45" y="464" width="160" height="72" rx="5" class="box lan"/>
 <rect x="40" y="469" width="160" height="72" rx="5" class="box lan"/>
@@ -109,7 +108,7 @@
 <circle cx="120" cy="570" r="4.5" class="dot lan"/>
 <rect x="497.5" y="288" width="125" height="44" rx="5" class="box walkabout"/>
 <text x="560" y="306" class="t b" text-anchor="middle">wireguard</text>
-<text x="560" y="320" class="t s" text-anchor="middle">listens :51820</text>
+<text x="560" y="320" class="t s" text-anchor="middle">:51820</text>
 <line x1="560" y1="332" x2="560" y2="419" class="wire"/>
 <line x1="560" y1="445" x2="560" y2="570" class="wire"/>
 <circle cx="560" cy="570" r="4.5" class="dot lan"/>
@@ -135,13 +134,12 @@
 <circle cx="670" cy="570" r="4.5" class="dot lan"/>
 <rect x="937.5" y="418" width="125" height="44" rx="5" class="box spaceward"/>
 <text x="1000" y="436" class="t b" text-anchor="middle">wireguard</text>
-<text x="1000" y="450" class="t s" text-anchor="middle">listens :51821</text>
+<text x="1000" y="450" class="t s" text-anchor="middle">:51821</text>
 <line x1="1000" y1="462" x2="1000" y2="570" class="wire"/>
 <circle cx="1000" cy="570" r="4.5" class="dot lan"/>
-<rect x="1157.5" y="418" width="125" height="44" rx="5" class="box spaceward"/>
-<text x="1220" y="436" class="t b" text-anchor="middle">wireguard</text>
-<text x="1220" y="450" class="t s" text-anchor="middle">dials site 2</text>
-<line x1="1220" y1="462" x2="1220" y2="570" class="wire"/>
+<rect x="1157.5" y="425" width="125" height="30" rx="5" class="box spaceward"/>
+<text x="1220" y="443" class="t b" text-anchor="middle">wireguard</text>
+<line x1="1220" y1="455" x2="1220" y2="570" class="wire"/>
 <circle cx="1220" cy="570" r="4.5" class="dot lan"/>
 <rect x="1165" y="95" width="120" height="30" rx="5" class="box nordvpn"/>
 <rect x="1160" y="100" width="120" height="30" rx="5" class="box nordvpn"/>
@@ -221,6 +219,10 @@
 <path d="M1220 554 L1225 546 L1215 546 Z M1214 554 h12 v2 h-12 Z" class="arrow"/>
 <path d="M230 749 L235 741 L225 741 Z M224 749 h12 v2 h-12 Z" class="arrow"/>
 <path d="M1440 749 L1445 741 L1435 741 Z M1434 749 h12 v2 h-12 Z" class="arrow"/>
+<path d="M488 310 L480 305 L480 315 Z M488 304 h2 v12 h-2 Z" class="arrow"/>
+<path d="M1072 440 L1080 435 L1080 445 Z M1070 434 h2 v12 h-2 Z" class="arrow"/>
+<path d="M890 82 L895 90 L885 90 Z M884 80 h12 v2 h-12 Z" class="arrow"/>
+<path d="M1660 82 L1665 90 L1655 90 Z M1654 80 h12 v2 h-12 Z" class="arrow"/>
 <line x1="20" y1="815" x2="50" y2="815" class="bus walkabout"/>
 <text x="58" y="819" class="t" text-anchor="start">walkabout 10.250/16: sites 1 and 2</text>
 <line x1="290" y1="815" x2="320" y2="815" class="bus spaceward"/>
