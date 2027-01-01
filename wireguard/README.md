@@ -74,7 +74,7 @@ Each octet matches the site's container host on its LAN (172.16.0.8 at site 2). 
 ## Diagram
 
 * **Grid:** in [sites.svg](sites.svg), every line and every box's center, but not the site backgrounds, sits on a grid of columns 110 px apart (x = 120 + 110n) and rows 65 px apart (y = 50 + 65n), for a consistent layout.[^user-diagram-grid]
-  * **Rows:** network lines on every other row (VPN 180, walkabout 310, spaceward 440, LAN 570, Internet 765); boxes hanging between networks on the rows between; NAT routers on 700, the site backgrounds' bottom edge.[^agent]
+  * **Rows:** network lines on every other row (VPN 245, walkabout 375, spaceward 505, LAN 635, Internet 830); boxes hanging between networks on the rows between; VPN providers on the top row, 50, a row clear of the sites; NAT routers on 765, the site backgrounds' bottom edge.[^agent]
   * **Columns:** each vertical line gets its own, unless two meet no network in common.[^agent]
 
 ## Limits
