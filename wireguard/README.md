@@ -51,7 +51,8 @@ A container's last octet is the same in every network, by convention:
 | `.12` | samba relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.13` | caddy-http relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.14` | caddy-https relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
-| `.15` | nas relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
+| `.15` | nas relay (SMB) | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
+| `.16` | nas-rsync relay | the networks each joins | [socat](../socat/README.md)'s `NETWORKS` |
 | `.20` | tinyproxy | VPN networks (`mullvad`, `nordvpn`) | `NETWORKS` in its config ([example](../tinyproxy/example.env)) |
 | `.21` | transmission | `mullvad` | `NETWORKS` in its config ([example](../transmission/example.env)) |
 | `.22` | samba | site networks (`walkabout`, `spaceward`) | `NETWORKS` in its config ([example](../samba/example.env)) |

@@ -135,12 +135,14 @@
 <text x="590.0" y="250" class="t s" text-anchor="middle">:8080 → tinyproxy</text>
 <text x="590.0" y="264" class="t s" text-anchor="middle">:9091 → transmission</text>
 <circle cx="590" cy="570" r="4.5" class="dot lan"/>
-<line x1="810" y1="440" x2="810" y2="483" class="wire"/>
+<line x1="810" y1="440" x2="810" y2="476" class="wire"/>
 <circle cx="810" cy="440" r="4.5" class="dot spaceward"/>
-<rect x="746" y="483" width="128" height="44" rx="5" class="box spaceward"/>
-<text x="810.0" y="501" class="t b" text-anchor="middle">socat</text>
-<text x="810.0" y="515" class="t s" text-anchor="middle">:1445 → site 3's NAS</text>
-<line x1="810" y1="527" x2="810" y2="570" class="wire"/>
+<rect x="751" y="471" width="128" height="58" rx="5" class="box spaceward"/>
+<rect x="746" y="476" width="128" height="58" rx="5" class="box spaceward"/>
+<text x="810.0" y="494" class="t b" text-anchor="middle">socat</text>
+<text x="810.0" y="508" class="t s" text-anchor="middle">:1445 :873</text>
+<text x="810.0" y="522" class="t s" text-anchor="middle">→ site 3's NAS</text>
+<line x1="810" y1="534" x2="810" y2="570" class="wire"/>
 <circle cx="810" cy="570" r="4.5" class="dot lan"/>
 <rect x="1042" y="418" width="125" height="44" rx="5" class="box spaceward"/>
 <text x="1104.5" y="436" class="t b" text-anchor="middle">wireguard</text>
@@ -171,18 +173,20 @@
 <text x="1454.0" y="522" class="t s" text-anchor="middle">→ site 2</text>
 <line x1="1454" y1="534" x2="1454" y2="570" class="wire"/>
 <circle cx="1454" cy="570" r="4.5" class="dot lan"/>
-<line x1="1234" y1="440" x2="1234" y2="483" class="wire"/>
+<line x1="1234" y1="440" x2="1234" y2="476" class="wire"/>
 <circle cx="1234" cy="440" r="4.5" class="dot spaceward"/>
-<rect x="1170" y="483" width="128" height="44" rx="5" class="box spaceward"/>
-<text x="1234.0" y="501" class="t b" text-anchor="middle">socat</text>
-<text x="1234.0" y="515" class="t s" text-anchor="middle">:445 → turnkey NAS</text>
-<line x1="1234" y1="527" x2="1234" y2="570" class="wire"/>
+<rect x="1175" y="471" width="128" height="58" rx="5" class="box spaceward"/>
+<rect x="1170" y="476" width="128" height="58" rx="5" class="box spaceward"/>
+<text x="1234.0" y="494" class="t b" text-anchor="middle">socat</text>
+<text x="1234.0" y="508" class="t s" text-anchor="middle">:445 :873</text>
+<text x="1234.0" y="522" class="t s" text-anchor="middle">→ turnkey NAS</text>
+<line x1="1234" y1="534" x2="1234" y2="570" class="wire"/>
 <circle cx="1234" cy="570" r="4.5" class="dot lan"/>
 <line x1="1124" y1="570" x2="1124" y2="600" class="wire"/>
 <circle cx="1124" cy="570" r="4.5" class="dot lan"/>
 <rect x="1062" y="600" width="125" height="44" rx="5" class="box lan"/>
 <text x="1124.5" y="618" class="t b" text-anchor="middle">turnkey NAS</text>
-<text x="1124.5" y="632" class="t s" text-anchor="middle">:445</text>
+<text x="1124.5" y="632" class="t s" text-anchor="middle">:445 :873</text>
 <text x="486" y="173" class="t s halo" text-anchor="start">.20</text>
 <text x="706" y="173" class="t s halo" text-anchor="start">.21</text>
 <text x="945" y="173" class="t s halo" text-anchor="start">.2</text>
@@ -200,9 +204,9 @@
 <text x="596" y="173" class="t s halo" text-anchor="start">.10 .11</text>
 <text x="596" y="303" class="t s halo" text-anchor="start">.10 .11</text>
 <text x="596" y="433" class="t s halo" text-anchor="start">.10 .11</text>
-<text x="816" y="433" class="t s halo" text-anchor="start">.15</text>
+<text x="816" y="433" class="t s halo" text-anchor="start">.15 .16</text>
 <text x="1350" y="173" class="t s halo" text-anchor="start">.10</text>
-<text x="1240" y="433" class="t s halo" text-anchor="start">.15</text>
+<text x="1240" y="433" class="t s halo" text-anchor="start">.15 .16</text>
 <text x="1463" y="454" class="t s halo" text-anchor="start">.11–14</text>
 <text x="1130" y="563" class="t s halo" text-anchor="start">.189</text>
 <path d="M98 326 L103 334 L93 334 Z M92 324 h12 v2 h-12 Z" class="arrow"/>
