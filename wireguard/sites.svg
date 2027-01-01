@@ -109,7 +109,7 @@
 <circle cx="120" cy="570" r="4.5" class="dot lan"/>
 <rect x="497.5" y="288" width="125" height="44" rx="5" class="box walkabout"/>
 <text x="560" y="306" class="t b" text-anchor="middle">wireguard</text>
-<text x="560" y="320" class="t s" text-anchor="middle">hub, listens :51820</text>
+<text x="560" y="320" class="t s" text-anchor="middle">listens :51820</text>
 <line x1="560" y1="332" x2="560" y2="419" class="wire"/>
 <line x1="560" y1="445" x2="560" y2="570" class="wire"/>
 <circle cx="560" cy="570" r="4.5" class="dot lan"/>
@@ -135,7 +135,7 @@
 <circle cx="670" cy="570" r="4.5" class="dot lan"/>
 <rect x="937.5" y="418" width="125" height="44" rx="5" class="box spaceward"/>
 <text x="1000" y="436" class="t b" text-anchor="middle">wireguard</text>
-<text x="1000" y="450" class="t s" text-anchor="middle">hub, listens :51821</text>
+<text x="1000" y="450" class="t s" text-anchor="middle">listens :51821</text>
 <line x1="1000" y1="462" x2="1000" y2="570" class="wire"/>
 <circle cx="1000" cy="570" r="4.5" class="dot lan"/>
 <rect x="1157.5" y="418" width="125" height="44" rx="5" class="box spaceward"/>
