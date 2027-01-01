@@ -5,13 +5,14 @@ Connects one isolated container network over WireGuard; [socat](../socat/README.
 * **Site tunnel:** joins the network across sites.
 * **VPN connection:** sends its traffic out only through a provider (Mullvad).
 
-![Three sites: walkabout joins sites 1 and 2, spaceward sites 2 and 3, each with site 2 as its hub; sites 2 and 3 each have a VPN network](sites.svg)
+![Three sites: walkabout joins sites 1 and 2, spaceward sites 2 and 3, each with site 2 as its hub; sites 2 and 3 each have a VPN network; each site reaches the Internet through a NAT router, and only site 2's forwards ports](sites.svg)
 
 ## Usage
 
 Each command names its config, `siteN-NETWORK.env` by convention: `just config=FILE RECIPE…`; its peers file ends in `.peers`.
 
 * **Site tunnel:** one site, the hub, listens; the others dial it.
+  * **NAT routers:** every site reaches the Internet through one; only the hub's forwards a port, its `PORT` over UDP, to the hub's host (site 2: 51820 and 51821). [DEVELOPMENT.md](DEVELOPMENT.md) plans doing without it.
   1. Write the config, as [example.env](example.env) does for `walkabout`'s hub.
   2. `just config=FILE build key` makes the private key and prints the public key.
   3. Write the peers file: at the hub, a `[Peer]` per site with its key and subnet, as [example.peers](example.peers) does; elsewhere, the hub's key, `AllowedIPs` = `NETWORK_SUBNET`, `Endpoint`, and `PersistentKeepalive = 25`.

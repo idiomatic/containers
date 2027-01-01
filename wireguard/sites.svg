@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1604 836" width="1604" height="836" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Three sites: walkabout joins sites 1 and 2, spaceward joins sites 2 and 3, each with site 2 as its hub, and sites 2 and 3 each have a VPN network">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1604 906" width="1604" height="906" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Three sites: walkabout joins sites 1 and 2, spaceward joins sites 2 and 3, each with site 2 as its hub, and sites 2 and 3 each have a VPN network; each site reaches the Internet through a NAT router, and only site 2's forwards ports, to its tunnels">
 <style>
 .bg{fill:#fff}
 .site{fill:#f4f6f8;stroke:#a0aec0}
@@ -23,6 +23,8 @@
 .dot.spaceward{fill:#2f855a}
 .dot.mullvad{fill:#c05621}
 .dot.nordvpn{fill:#6b46c1}
+.internet{stroke:#2d3748}
+.dot.internet{fill:#2d3748}
 @media (prefers-color-scheme: dark){
 .bg{fill:#1a202c}
 .site{fill:#2d3748;stroke:#4a5568}
@@ -42,15 +44,17 @@
 .dot.spaceward{fill:#68d391}
 .dot.mullvad{fill:#f6ad55}
 .dot.nordvpn{fill:#b794f4}
+.internet{stroke:#e2e8f0}
+.dot.internet{fill:#e2e8f0}
 }
 </style>
-<rect x="0" y="0" width="1604" height="836" rx="0" class="bg"/>
+<rect x="0" y="0" width="1604" height="906" rx="0" class="bg"/>
 <rect x="20" y="84" width="280" height="636" rx="10" class="site"/>
 <rect x="320" y="84" width="692" height="636" rx="10" class="site"/>
 <rect x="1032" y="84" width="552" height="636" rx="10" class="site"/>
-<text x="160" y="702" class="t h" text-anchor="middle">Site 1</text>
-<text x="666" y="702" class="t h" text-anchor="middle">Site 2</text>
-<text x="1308" y="702" class="t h" text-anchor="middle">Site 3</text>
+<text x="36" y="702" class="t h" text-anchor="start">Site 1</text>
+<text x="336" y="702" class="t h" text-anchor="start">Site 2</text>
+<text x="1048" y="702" class="t h" text-anchor="start">Site 3</text>
 <line x1="939" y1="96" x2="939" y2="66" class="wg"/>
 <line x1="1511" y1="96" x2="1511" y2="66" class="wg"/>
 <ellipse cx="939" cy="44" rx="72" ry="22" class="cloud mullvad"/>
@@ -62,7 +66,7 @@
 <line x1="35" y1="310" x2="180" y2="310" class="bus walkabout"/>
 <text x="39" y="302" class="t s b halo" text-anchor="start">walkabout 10.250.1.0/24</text>
 <line x1="35" y1="570" x2="285" y2="570" class="bus lan"/>
-<text x="281" y="587" class="t s b halo" text-anchor="end">LAN 192.168.1.0/24</text>
+<text x="39" y="587" class="t s b halo" text-anchor="start">LAN 192.168.1.0/24</text>
 <line x1="335" y1="180" x2="1002" y2="180" class="bus mullvad"/>
 <text x="339" y="197" class="t s b halo" text-anchor="start">mullvad 10.252.2.0/24</text>
 <line x1="455" y1="310" x2="1002" y2="310" class="bus walkabout"/>
@@ -70,7 +74,7 @@
 <line x1="335" y1="440" x2="877" y2="440" class="bus spaceward"/>
 <text x="339" y="432" class="t s b halo" text-anchor="start">spaceward 10.251.2.0/24</text>
 <line x1="335" y1="570" x2="1002" y2="570" class="bus lan"/>
-<text x="998" y="587" class="t s b halo" text-anchor="end">LAN 172.16.0.0/24</text>
+<text x="339" y="587" class="t s b halo" text-anchor="start">LAN 172.16.0.0/24</text>
 <line x1="1047" y1="180" x2="1574" y2="180" class="bus nordvpn"/>
 <text x="1051" y="197" class="t s b halo" text-anchor="start">nordvpn 10.253.3.0/24</text>
 <line x1="1167" y1="440" x2="1574" y2="440" class="bus spaceward"/>
@@ -214,25 +218,54 @@
 <text x="1240" y="433" class="t s halo" text-anchor="start">.15 .16</text>
 <text x="1463" y="454" class="t s halo" text-anchor="start">.11–14 .17–19</text>
 <text x="1130" y="563" class="t s halo" text-anchor="start">.189</text>
+<line x1="20" y1="772" x2="1584" y2="772" class="bus internet"/>
+<text x="24" y="789" class="t s b" text-anchor="start">Internet</text>
+<line x1="160" y1="570" x2="160" y2="705" class="wire"/>
+<line x1="160" y1="735" x2="160" y2="772" class="wire"/>
+<circle cx="160" cy="570" r="4.5" class="dot lan"/>
+<circle cx="160" cy="772" r="4.5" class="dot internet"/>
+<rect x="110" y="705" width="100" height="30" rx="5" class="box internet"/>
+<text x="160.0" y="723" class="t b" text-anchor="middle">NAT router</text>
+<text x="166" y="563" class="t s halo" text-anchor="start">.1</text>
+<path d="M160 758 L165 750 L155 750 Z M154 758 h12 v2 h-12 Z" class="arrow"/>
+<line x1="925" y1="570" x2="925" y2="698" class="wire"/>
+<line x1="925" y1="742" x2="925" y2="772" class="wire"/>
+<circle cx="925" cy="570" r="4.5" class="dot lan"/>
+<circle cx="925" cy="772" r="4.5" class="dot internet"/>
+<rect x="850" y="698" width="150" height="44" rx="5" class="box internet"/>
+<text x="925.0" y="716" class="t b" text-anchor="middle">NAT router</text>
+<text x="925.0" y="730" class="t s" text-anchor="middle">UDP :51820 :51821 → hub</text>
+<text x="931" y="563" class="t s halo" text-anchor="start">.1</text>
+<path d="M925 762 L930 754 L920 754 Z M919 762 h12 v2 h-12 Z" class="arrow"/>
+<line x1="1289" y1="570" x2="1289" y2="705" class="wire"/>
+<line x1="1289" y1="735" x2="1289" y2="772" class="wire"/>
+<circle cx="1289" cy="570" r="4.5" class="dot lan"/>
+<circle cx="1289" cy="772" r="4.5" class="dot internet"/>
+<rect x="1239" y="705" width="100" height="30" rx="5" class="box internet"/>
+<text x="1289.0" y="723" class="t b" text-anchor="middle">NAT router</text>
+<text x="1295" y="563" class="t s halo" text-anchor="start">.1</text>
+<path d="M1289 758 L1294 750 L1284 750 Z M1283 758 h12 v2 h-12 Z" class="arrow"/>
 <path d="M98 326 L103 334 L93 334 Z M92 324 h12 v2 h-12 Z" class="arrow"/>
 <path d="M810 456 L815 464 L805 464 Z M804 454 h12 v2 h-12 Z" class="arrow"/>
 <path d="M1344 196 L1349 204 L1339 204 Z M1338 194 h12 v2 h-12 Z" class="arrow"/>
 <path d="M1454 456 L1459 464 L1449 464 Z M1448 454 h12 v2 h-12 Z" class="arrow"/>
 <path d="M1234 554 L1239 546 L1229 546 Z M1228 554 h12 v2 h-12 Z" class="arrow"/>
 <path d="M590 196 L595 204 L585 204 Z M584 194 h12 v2 h-12 Z" class="arrow"/>
-<line x1="20" y1="752" x2="50" y2="752" class="bus walkabout"/>
-<text x="58" y="756" class="t" text-anchor="start">walkabout 10.250/16: sites 1 and 2</text>
-<line x1="290" y1="752" x2="320" y2="752" class="bus spaceward"/>
-<text x="328" y="756" class="t" text-anchor="start">spaceward 10.251/16: sites 2 and 3</text>
-<line x1="560" y1="752" x2="590" y2="752" class="bus mullvad"/>
-<text x="598" y="756" class="t" text-anchor="start">mullvad: site 2's VPN</text>
-<line x1="830" y1="752" x2="860" y2="752" class="bus nordvpn"/>
-<text x="868" y="756" class="t" text-anchor="start">nordvpn: site 3's VPN</text>
-<line x1="1100" y1="752" x2="1130" y2="752" class="wg"/>
-<text x="1138" y="756" class="t" text-anchor="start">WireGuard</text>
-<path d="M1240 748 L1245 756 L1235 756 Z M1234 746 h12 v2 h-12 Z" class="arrow"/>
-<text x="1254" y="756" class="t" text-anchor="start">connections flow one way</text>
-<text x="20" y="786" class="t s" text-anchor="start">A dot attaches a container to a network; each box names its image and ports, and the number by a dot is its last octet on that network; a stacked box is several containers, one per port or line. Every wireguard network is</text>
-<text x="20" y="802" class="t s" text-anchor="start">--internal and isolate=strict, and no container forwards between its networks, so sites 1 and 3 reach site 2's apps, and site 2 site 3's NAS, but sites 1 and 3 don't reach each other.</text>
-<text x="20" y="818" class="t s" text-anchor="start">Site 2 is the hub of walkabout and spaceward: its tunnels listen on published UDP ports, and sites 1 and 3 dial them, so only site 2 needs a public address.</text>
+<line x1="20" y1="822" x2="50" y2="822" class="bus walkabout"/>
+<text x="58" y="826" class="t" text-anchor="start">walkabout 10.250/16: sites 1 and 2</text>
+<line x1="290" y1="822" x2="320" y2="822" class="bus spaceward"/>
+<text x="328" y="826" class="t" text-anchor="start">spaceward 10.251/16: sites 2 and 3</text>
+<line x1="560" y1="822" x2="590" y2="822" class="bus mullvad"/>
+<text x="598" y="826" class="t" text-anchor="start">mullvad: site 2's VPN</text>
+<line x1="830" y1="822" x2="860" y2="822" class="bus nordvpn"/>
+<text x="868" y="826" class="t" text-anchor="start">nordvpn: site 3's VPN</text>
+<line x1="1100" y1="822" x2="1130" y2="822" class="wg"/>
+<text x="1138" y="826" class="t" text-anchor="start">WireGuard</text>
+<path d="M1240 818 L1245 826 L1235 826 Z M1234 816 h12 v2 h-12 Z" class="arrow"/>
+<text x="1254" y="826" class="t" text-anchor="start">connections flow one way</text>
+<line x1="1440" y1="822" x2="1470" y2="822" class="bus internet"/>
+<text x="1478" y="826" class="t" text-anchor="start">Internet</text>
+<text x="20" y="856" class="t s" text-anchor="start">A dot attaches a container to a network; each box names its image and ports, and the number by a dot is its last octet on that network; a stacked box is several containers, one per port or line. Every wireguard network is</text>
+<text x="20" y="872" class="t s" text-anchor="start">--internal and isolate=strict, and no container forwards between its networks, so sites 1 and 3 reach site 2's apps, and site 2 site 3's NAS, but sites 1 and 3 don't reach each other.</text>
+<text x="20" y="888" class="t s" text-anchor="start">Site 2 is the hub of walkabout and spaceward: its router forwards UDP 51820 and 51821 to its tunnels, which sites 1 and 3 dial, so only site 2 needs a reachable public address; tunnels cross the LANs, routers, and Internet.</text>
 </svg>
