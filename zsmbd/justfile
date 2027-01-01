@@ -7,7 +7,7 @@ config   := ""
 set dotenv-path := config
 set dotenv-override
 networks := env("NETWORKS", "")
-port     := "445"
+port     := env("PORT", "445")
 uid      := "1000"
 gid      := "1000"
 conf     := "/etc/zsmbd/zsmbd.conf"
