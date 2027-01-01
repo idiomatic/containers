@@ -20,11 +20,14 @@ all: build setup run
 build:
     podman build --tag {{app}} .
 
-setup: (mkdataset app) (mkdataset "home") (mkdataset "timemachine") (mkdataset "shared") (mkdataset "downloads") (mkdataset "review") \
-       (mkvolume "samba-config" app / "config") (mkvolume "samba-var" app / "var") \
-       (mkvolume "home" "home") (mkvolume "timemachine" "timemachine") (mkvolume "shared" "shared") \
-       (mkvolume "downloads" "downloads") (mkvolume "review" "review")
-    @# TODO persist /etc/passwd /etc/group /etc/shadow additions
+# Before run too, lest podman make a missing volume its own, unbound.
+[private]
+volumes: (mkdataset app) (mkdataset "home") (mkdataset "timemachine") (mkdataset "shared") (mkdataset "downloads") (mkdataset "review") \
+         (mkvolume "samba-config" app / "config") (mkvolume "samba-var" app / "var") \
+         (mkvolume "home" "home") (mkvolume "timemachine" "timemachine") (mkvolume "shared" "shared") \
+         (mkvolume "downloads" "downloads") (mkvolume "review" "review")
+
+setup: volumes
     cp smb.conf "$(podman volume mount samba-config)"/
     mkdir -p "$(podman volume mount samba-var)"/private
     chmod og= "$(podman volume mount samba-var)"/private
@@ -32,7 +35,7 @@ setup: (mkdataset app) (mkdataset "home") (mkdataset "timemachine") (mkdataset "
 
 start: run
 
-run:
+run: volumes
     podman run --detach --replace --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
         --network=podman {{prepend("--network=", networks)}} \
@@ -67,9 +70,10 @@ rmimage:
 mkdataset NAME:
     {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
+# Skips a dataset already gone.
 [private]
 rmdataset NAME:
-    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
+    {{ if zfs == pool { "! zfs list " + pool / NAME + " >/dev/null 2>&1 || zfs destroy -r " + pool / NAME } else { "" } }}
 
 # On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
 [private]

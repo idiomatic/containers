@@ -15,13 +15,13 @@ Podman containers for home servers at three sites, one per directory, each drive
 * **`setup`:** creates the app's volumes and copies in its config; safe to rerun.
   * **On ZFS:** where the pool `tank` exists, each volume binds a directory under `/tank`: the app's own in dataset `tank/APP`, shared ones in `tank/shared`, `tank/downloads`, and the like. `pool=NAME` picks another pool.
   * **Elsewhere:** podman's own volumes, of the same names.
-* **`run`:** starts the container, replacing a running one; it restarts on boot unless stopped. `start` is the same.
+* **`run`:** creates any missing volume as `setup` does, without copying in the config, so podman never makes one of its own unbound; then starts the container, replacing a running one; it restarts on boot unless stopped. `start` is the same.
 * **`upgrade`:** `build`, then `run`.
 * **`stop`:** removes the container; its data stays.
 * **`rmimage`:** removes the image.
 * **`destroy`:** `stop` and `rmimage`, then deletes the app's own data: its volumes, and on ZFS its dataset. It doesn't ask first, and leaves shared data alone. wireguard's removes its network.
+* **Reruns:** `destroy` and `rmshared` skip what's already gone.
 * **`rmshared`:** deletes the data the app shares with other apps, with their datasets on ZFS, and removes any container still using it, after asking; `just --yes rmshared` doesn't ask.
-* **Limit:** on ZFS, `destroy` and `rmshared` fail once their datasets are already gone, since `zfs destroy` refuses a missing dataset.
 * **Limit:** `just -n` doesn't evaluate the ZFS check, so on ZFS its dry run omits the `zfs` commands and the volumes' binds.
 * **Limit:** podman gives an empty volume its mount point's owner, and the image's files there, when a container first mounts it, so an empty shared directory becomes the first app's (zsmbd and znfsd make theirs their run-as user's); directories with files keep their owner (tested on bind volumes).
 

@@ -23,8 +23,12 @@ all: build setup run
 build:
     podman build --tag {{app}} .
 
-setup: (mkdataset app) (mkdataset "downloads") \
-       (mkvolume "transmission-config" app / "config") (mkvolume "transmission-watch" app / "watch") (mkvolume "downloads" "downloads")
+# Before run too, lest podman make a missing volume its own, unbound.
+[private]
+volumes: (mkdataset app) (mkdataset "downloads") \
+         (mkvolume "transmission-config" app / "config") (mkvolume "transmission-watch" app / "watch") (mkvolume "downloads" "downloads")
+
+setup: volumes
     cp settings.json "$(podman volume mount transmission-config)"/
     chown {{uid}}:{{gid}} "$(podman volume mount transmission-watch)"
     chmod g+rw "$(podman volume mount transmission-watch)"
@@ -34,7 +38,7 @@ setup: (mkdataset app) (mkdataset "downloads") \
 
 start: run
 
-run:
+run: volumes
     podman run --detach --replace --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
         {{prepend("--network=", networks)}} \
@@ -61,9 +65,10 @@ rmimage:
 mkdataset NAME:
     {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
+# Skips a dataset already gone.
 [private]
 rmdataset NAME:
-    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
+    {{ if zfs == pool { "! zfs list " + pool / NAME + " >/dev/null 2>&1 || zfs destroy -r " + pool / NAME } else { "" } }}
 
 # On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
 [private]

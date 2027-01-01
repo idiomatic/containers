@@ -24,15 +24,19 @@ all: build setup run
 build:
     podman build --tag {{image}} --build-arg UID={{uid}} --build-arg GID={{gid}} .
 
-setup: (mkdataset app) (mkdataset "shared") (mkdataset "downloads") (mkdataset "review") \
-       (mkvolume "zsmbd-config" app) (mkvolume "shared" "shared") (mkvolume "downloads" "downloads") (mkvolume "review" "review")
+# Before run too, lest podman make a missing volume its own, unbound.
+[private]
+volumes: (mkdataset app) (mkdataset "shared") (mkdataset "downloads") (mkdataset "review") \
+         (mkvolume "zsmbd-config" app) (mkvolume "shared" "shared") (mkvolume "downloads" "downloads") (mkvolume "review" "review")
+
+setup: volumes
     just cli share Shared /tank/shared
     just cli share Downloads /tank/downloads
     just cli share Review /tank/review
 
 start: run
 
-run:
+run: volumes
     podman run --detach --replace --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
         --network=podman {{prepend("--network=", networks)}} \
@@ -76,9 +80,10 @@ users:
 mkdataset NAME:
     {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
+# Skips a dataset already gone.
 [private]
 rmdataset NAME:
-    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
+    {{ if zfs == pool { "! zfs list " + pool / NAME + " >/dev/null 2>&1 || zfs destroy -r " + pool / NAME } else { "" } }}
 
 [private]
 mkvolume NAME DIR:

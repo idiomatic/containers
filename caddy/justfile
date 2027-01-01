@@ -20,12 +20,16 @@ all: build setup run
 build:
     podman pull {{image}}
 
-setup: (mkdataset app) (mkdataset "shared") (mkvolume "caddy-config" app) (mkvolume "shared" "shared")
+# Before run too, lest podman make a missing volume its own, unbound.
+[private]
+volumes: (mkdataset app) (mkdataset "shared") (mkvolume "caddy-config" app) (mkvolume "shared" "shared")
+
+setup: volumes
     cp Caddyfile "$(podman volume mount caddy-config)"/
 
 start: run
 
-run:
+run: volumes
     podman run --detach --replace --restart unless-stopped \
         --name {{app}} --hostname {{hostname}} \
         --network=podman {{prepend("--network=", networks)}} \
@@ -57,9 +61,10 @@ rmimage:
 mkdataset NAME:
     {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
+# Skips a dataset already gone.
 [private]
 rmdataset NAME:
-    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
+    {{ if zfs == pool { "! zfs list " + pool / NAME + " >/dev/null 2>&1 || zfs destroy -r " + pool / NAME } else { "" } }}
 
 # On ZFS, a volume binds a directory in the pool; elsewhere it's podman's own.
 [private]

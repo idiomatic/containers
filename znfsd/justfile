@@ -15,14 +15,18 @@ all: build setup run
 build:
     podman build --tag {{image}} --build-arg UID={{uid}} --build-arg GID={{gid}} .
 
-setup: (mkdataset app) (mkdataset "shared") (mkdataset "downloads") (mkdataset "review") \
-       (mkvolume "znfsd-config" app) (mkvolume "shared" "shared") (mkvolume "downloads" "downloads") (mkvolume "review" "review")
+# Before run too, lest podman make a missing volume its own, unbound.
+[private]
+volumes: (mkdataset app) (mkdataset "shared") (mkdataset "downloads") (mkdataset "review") \
+         (mkvolume "znfsd-config" app) (mkvolume "shared" "shared") (mkvolume "downloads" "downloads") (mkvolume "review" "review")
+
+setup: volumes
     touch "$(podman volume mount znfsd-config)"/users "$(podman volume mount znfsd-config)"/exports
 
 start: run
 
 # No portmapper, so clients name the ports: mount -o vers=3,nolock,port=2049,mountport=20048.
-run:
+run: volumes
     podman run --detach --replace --restart unless-stopped \
         --name {{app}} \
         --publish 2049:2049 \
@@ -71,9 +75,10 @@ exports:
 mkdataset NAME:
     {{ if zfs == pool { "zfs create -p " + pool / NAME } else { "" } }}
 
+# Skips a dataset already gone.
 [private]
 rmdataset NAME:
-    {{ if zfs == pool { "zfs destroy -r " + pool / NAME } else { "" } }}
+    {{ if zfs == pool { "! zfs list " + pool / NAME + " >/dev/null 2>&1 || zfs destroy -r " + pool / NAME } else { "" } }}
 
 [private]
 mkvolume NAME DIR:
