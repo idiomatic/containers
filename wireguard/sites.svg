@@ -218,6 +218,19 @@
 <text x="1240" y="433" class="t s halo" text-anchor="start">.15 .16</text>
 <text x="1463" y="454" class="t s halo" text-anchor="start">.11–14 .17–19</text>
 <text x="1130" y="563" class="t s halo" text-anchor="start">.189</text>
+<line x1="235" y1="332" x2="235" y2="570" class="wire"/>
+<path d="M235 550 L240 542 L230 542 Z M229 550 h12 v2 h-12 Z" class="arrow"/>
+<circle cx="235" cy="570" r="4.5" class="dot lan"/>
+<line x1="392" y1="332" x2="392" y2="435" class="wire"/>
+<line x1="392" y1="445" x2="392" y2="570" class="wire"/>
+<circle cx="392" cy="570" r="4.5" class="dot lan"/>
+<text x="398" y="563" class="t s halo" text-anchor="start">.8</text>
+<line x1="970" y1="462" x2="970" y2="570" class="wire"/>
+<circle cx="970" cy="570" r="4.5" class="dot lan"/>
+<text x="976" y="563" class="t s halo" text-anchor="start">.8</text>
+<line x1="1080" y1="462" x2="1080" y2="570" class="wire"/>
+<path d="M1080 550 L1085 542 L1075 542 Z M1074 550 h12 v2 h-12 Z" class="arrow"/>
+<circle cx="1080" cy="570" r="4.5" class="dot lan"/>
 <line x1="20" y1="772" x2="1584" y2="772" class="bus internet"/>
 <text x="24" y="789" class="t s b" text-anchor="start">Internet</text>
 <line x1="160" y1="570" x2="160" y2="705" class="wire"/>
@@ -266,5 +279,5 @@
 <text x="1478" y="826" class="t" text-anchor="start">Internet</text>
 <text x="20" y="856" class="t s" text-anchor="start">A dot attaches a container to a network; each box names its image and ports, and the number by a dot is its last octet on that network; a stacked box is several containers, one per port or line. Every wireguard network is</text>
 <text x="20" y="872" class="t s" text-anchor="start">--internal and isolate=strict, and no container forwards between its networks, so sites 1 and 3 reach site 2's apps, and site 2 site 3's NAS, but sites 1 and 3 don't reach each other.</text>
-<text x="20" y="888" class="t s" text-anchor="start">Site 2 is the hub of walkabout and spaceward: its router forwards UDP 51820 and 51821 to its tunnels, which sites 1 and 3 dial, so only site 2 needs a reachable public address; tunnels cross the LANs, routers, and Internet.</text>
+<text x="20" y="888" class="t s" text-anchor="start">Site 2 is the hub of walkabout and spaceward: its router forwards UDP 51820 and 51821 to its tunnels, which sites 1 and 3 dial, so only site 2 needs a reachable public address; each tunnel reaches its LAN through its host.</text>
 </svg>
