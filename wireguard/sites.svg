@@ -76,7 +76,6 @@
 <text x="39" y="587" class="t s b halo" text-anchor="start">LAN 192.168.1.0/24</text>
 <text x="459" y="197" class="t s b halo" text-anchor="start">mullvad 10.252.2.0/24</text>
 <text x="1286" y="327" class="t s b halo" text-anchor="end">walkabout 10.250.2.0/24</text>
-<text x="1129.5" y="457" class="t s b halo" text-anchor="end">spaceward 10.251.2.0/24</text>
 <text x="459" y="587" class="t s b halo" text-anchor="start">LAN 172.16.0.0/24</text>
 <text x="1339" y="197" class="t s b halo" text-anchor="start">nordvpn 10.253.3.0/24</text>
 <text x="2040" y="432" class="t s b halo" text-anchor="end">spaceward 10.251.3.0/24</text>
@@ -100,8 +99,9 @@
 <rect x="477.5" y="288" width="125" height="44" rx="5" class="box walkabout"/>
 <text x="540" y="306" class="t b" text-anchor="middle">wireguard</text>
 <text x="540" y="320" class="t s" text-anchor="middle">hub, listens :51820</text>
-<line x1="540" y1="332" x2="540" y2="435" class="wire"/>
+<line x1="540" y1="332" x2="540" y2="419" class="wire"/>
 <line x1="540" y1="445" x2="540" y2="570" class="wire"/>
+<text x="459" y="432" class="t s b halo" text-anchor="start">spaceward 10.251.2.0/24</text>
 <circle cx="540" cy="570" r="4.5" class="dot lan"/>
 <rect x="1137.5" y="418" width="125" height="44" rx="5" class="box spaceward"/>
 <text x="1200" y="436" class="t b" text-anchor="middle">wireguard</text>
