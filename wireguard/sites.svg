@@ -236,7 +236,6 @@
 <text x="925.0" y="716" class="t b" text-anchor="middle">NAT router</text>
 <text x="925.0" y="730" class="t s" text-anchor="middle">UDP :51820 :51821 → .0.8</text>
 <text x="931" y="563" class="t s halo" text-anchor="start">.1</text>
-<path d="M925 762 L930 754 L920 754 Z M919 762 h12 v2 h-12 Z" class="arrow"/>
 <line x1="1289" y1="570" x2="1289" y2="705" class="wire"/>
 <line x1="1289" y1="735" x2="1289" y2="772" class="wire"/>
 <circle cx="1289" cy="570" r="4.5" class="dot lan"/>
