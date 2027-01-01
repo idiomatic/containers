@@ -86,7 +86,6 @@
 <text x="976" y="327" class="t s b halo" text-anchor="end">walkabout 10.250.2.0/24</text>
 <text x="479" y="587" class="t s b halo" text-anchor="start">LAN 172.16.0.0/24</text>
 <text x="1029" y="197" class="t s b halo" text-anchor="start">nordvpn 10.253.3.0/24</text>
-<text x="1186.5" y="457" class="t s b halo" text-anchor="start">spaceward 10.251.3.0/24</text>
 <text x="1526" y="587" class="t s b halo" text-anchor="end">LAN 172.17.1.0/24</text>
 <rect x="277.5" y="288" width="125" height="44" rx="5" class="box walkabout"/>
 <text x="340" y="306" class="t b" text-anchor="middle">wireguard</text>
@@ -158,6 +157,7 @@
 <text x="1440" y="536" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :1445 :873 → .1.189</text>
 <line x1="1440" y1="180" x2="1440" y2="462" class="wire"/>
 <line x1="1440" y1="548" x2="1440" y2="570" class="wire"/>
+<text x="1526" y="432" class="t s b halo" text-anchor="end">spaceward 10.251.3.0/24</text>
 <circle cx="1440" cy="180" r="4.5" class="dot nordvpn"/>
 <circle cx="1440" cy="440" r="4.5" class="dot spaceward"/>
 <circle cx="1440" cy="570" r="4.5" class="dot lan"/>
@@ -203,7 +203,7 @@
 <text x="1116" y="173" class="t s halo" text-anchor="start">.9</text>
 <text x="1226" y="563" class="t s halo" text-anchor="start">.189</text>
 <text x="1446" y="173" class="t s halo" text-anchor="start">.44</text>
-<text x="1446" y="433" class="t s halo" text-anchor="start">.44</text>
+<text x="1434" y="454" class="t s halo" text-anchor="end">.44</text>
 <text x="1446" y="563" class="t s halo" text-anchor="start">.44</text>
 <text x="236" y="563" class="t s halo" text-anchor="start">.1</text>
 <text x="786" y="563" class="t s halo" text-anchor="start">.1</text>
