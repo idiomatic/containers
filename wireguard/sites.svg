@@ -55,25 +55,25 @@
 <text x="36" y="682" class="t h" text-anchor="start">Site 1</text>
 <text x="476" y="682" class="t h" text-anchor="start">Site 2</text>
 <text x="1136" y="682" class="t h" text-anchor="start">Site 3</text>
-<ellipse cx="780" cy="50" rx="72" ry="22" class="cloud mullvad"/>
-<text x="780" y="54" class="t" text-anchor="middle">Mullvad → Internet</text>
-<line x1="780" y1="100" x2="780" y2="72" class="wg"/>
-<rect x="717.5" y="100" width="125" height="30" rx="5" class="box mullvad"/>
-<text x="780" y="118" class="t b" text-anchor="middle">wireguard</text>
-<line x1="780" y1="130" x2="780" y2="305" class="wire"/>
-<line x1="780" y1="315" x2="780" y2="435" class="wire"/>
-<line x1="780" y1="445" x2="780" y2="570" class="wire"/>
-<circle cx="780" cy="180" r="4.5" class="dot mullvad"/>
-<circle cx="780" cy="570" r="4.5" class="dot lan"/>
-<ellipse cx="1550" cy="50" rx="72" ry="22" class="cloud nordvpn"/>
-<text x="1550" y="54" class="t" text-anchor="middle">NordVPN → Internet</text>
-<line x1="1550" y1="100" x2="1550" y2="72" class="wg"/>
-<rect x="1487.5" y="100" width="125" height="30" rx="5" class="box nordvpn"/>
-<text x="1550" y="118" class="t b" text-anchor="middle">wireguard</text>
-<line x1="1550" y1="130" x2="1550" y2="435" class="wire"/>
-<line x1="1550" y1="445" x2="1550" y2="570" class="wire"/>
-<circle cx="1550" cy="180" r="4.5" class="dot nordvpn"/>
-<circle cx="1550" cy="570" r="4.5" class="dot lan"/>
+<ellipse cx="890" cy="50" rx="72" ry="22" class="cloud mullvad"/>
+<text x="890" y="54" class="t" text-anchor="middle">Mullvad → Internet</text>
+<line x1="890" y1="100" x2="890" y2="72" class="wg"/>
+<rect x="827.5" y="100" width="125" height="30" rx="5" class="box mullvad"/>
+<text x="890" y="118" class="t b" text-anchor="middle">wireguard</text>
+<line x1="890" y1="130" x2="890" y2="305" class="wire"/>
+<line x1="890" y1="315" x2="890" y2="435" class="wire"/>
+<line x1="890" y1="445" x2="890" y2="570" class="wire"/>
+<circle cx="890" cy="180" r="4.5" class="dot mullvad"/>
+<circle cx="890" cy="570" r="4.5" class="dot lan"/>
+<ellipse cx="1660" cy="50" rx="72" ry="22" class="cloud nordvpn"/>
+<text x="1660" y="54" class="t" text-anchor="middle">NordVPN → Internet</text>
+<line x1="1660" y1="100" x2="1660" y2="72" class="wg"/>
+<rect x="1597.5" y="100" width="125" height="30" rx="5" class="box nordvpn"/>
+<text x="1660" y="118" class="t b" text-anchor="middle">wireguard</text>
+<line x1="1660" y1="130" x2="1660" y2="435" class="wire"/>
+<line x1="1660" y1="445" x2="1660" y2="570" class="wire"/>
+<circle cx="1660" cy="180" r="4.5" class="dot nordvpn"/>
+<circle cx="1660" cy="570" r="4.5" class="dot lan"/>
 <line x1="402.5" y1="310" x2="497.5" y2="310" class="wg"/>
 <line x1="1062.5" y1="440" x2="1157.5" y2="440" class="wg"/>
 <line x1="35" y1="310" x2="277.5" y2="310" class="bus walkabout"/>
@@ -153,19 +153,18 @@
 <text x="1330" y="645" class="t s" text-anchor="middle">:445 :873</text>
 <line x1="1330" y1="570" x2="1330" y2="613" class="wire"/>
 <circle cx="1330" cy="570" r="4.5" class="dot lan"/>
-<rect x="1585" y="457" width="160" height="86" rx="5" class="box lan"/>
-<rect x="1580" y="462" width="160" height="86" rx="5" class="box lan"/>
-<text x="1660" y="480" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :445 :80 :443 → .2.8</text>
-<text x="1660" y="494" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :9091 :4450 → .2.8</text>
-<text x="1660" y="508" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :2049 :20048 → .2.8</text>
-<text x="1660" y="522" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :8080 → .9</text>
-<text x="1660" y="536" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :1445 :873 → .1.189</text>
-<line x1="1660" y1="180" x2="1660" y2="462" class="wire"/>
-<line x1="1660" y1="548" x2="1660" y2="570" class="wire"/>
-<text x="1746" y="432" class="t s b halo" text-anchor="end">spaceward 10.251.3.0/24</text>
-<circle cx="1660" cy="180" r="4.5" class="dot nordvpn"/>
-<circle cx="1660" cy="440" r="4.5" class="dot spaceward"/>
-<circle cx="1660" cy="570" r="4.5" class="dot lan"/>
+<rect x="1475" y="457" width="160" height="86" rx="5" class="box lan"/>
+<rect x="1470" y="462" width="160" height="86" rx="5" class="box lan"/>
+<text x="1550" y="480" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :445 :80 :443 → .2.8</text>
+<text x="1550" y="494" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :9091 :4450 → .2.8</text>
+<text x="1550" y="508" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :2049 :20048 → .2.8</text>
+<text x="1550" y="522" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :8080 → .9</text>
+<text x="1550" y="536" class="t s" text-anchor="middle"><tspan class="b">socat</tspan> :1445 :873 → .1.189</text>
+<line x1="1550" y1="180" x2="1550" y2="462" class="wire"/>
+<line x1="1550" y1="548" x2="1550" y2="570" class="wire"/>
+<circle cx="1550" cy="180" r="4.5" class="dot nordvpn"/>
+<circle cx="1550" cy="440" r="4.5" class="dot spaceward"/>
+<circle cx="1550" cy="570" r="4.5" class="dot lan"/>
 <line x1="20" y1="765" x2="1760" y2="765" class="bus internet"/>
 <text x="24" y="782" class="t s b" text-anchor="start">Internet</text>
 <rect x="180" y="685" width="100" height="30" rx="5" class="box internet"/>
@@ -174,24 +173,25 @@
 <line x1="230" y1="715" x2="230" y2="765" class="wire"/>
 <circle cx="230" cy="570" r="4.5" class="dot lan"/>
 <circle cx="230" cy="765" r="4.5" class="dot internet"/>
-<rect x="815" y="678" width="150" height="44" rx="5" class="box internet"/>
-<text x="890" y="696" class="t b" text-anchor="middle">NAT router</text>
-<text x="890" y="710" class="t s" text-anchor="middle">UDP :51820 :51821 → .0.8</text>
-<line x1="890" y1="570" x2="890" y2="678" class="wire"/>
-<line x1="890" y1="722" x2="890" y2="765" class="wire"/>
-<circle cx="890" cy="570" r="4.5" class="dot lan"/>
-<circle cx="890" cy="765" r="4.5" class="dot internet"/>
+<rect x="705" y="678" width="150" height="44" rx="5" class="box internet"/>
+<text x="780" y="696" class="t b" text-anchor="middle">NAT router</text>
+<text x="780" y="710" class="t s" text-anchor="middle">UDP :51820 :51821 → .0.8</text>
+<line x1="780" y1="570" x2="780" y2="678" class="wire"/>
+<line x1="780" y1="722" x2="780" y2="765" class="wire"/>
+<circle cx="780" cy="570" r="4.5" class="dot lan"/>
+<circle cx="780" cy="765" r="4.5" class="dot internet"/>
 <rect x="1390" y="685" width="100" height="30" rx="5" class="box internet"/>
 <text x="1440" y="703" class="t b" text-anchor="middle">NAT router</text>
 <line x1="1440" y1="570" x2="1440" y2="685" class="wire"/>
 <line x1="1440" y1="715" x2="1440" y2="765" class="wire"/>
 <circle cx="1440" cy="570" r="4.5" class="dot lan"/>
 <circle cx="1440" cy="765" r="4.5" class="dot internet"/>
+<text x="1746" y="432" class="t s b halo" text-anchor="end">spaceward 10.251.3.0/24</text>
 <text x="479" y="432" class="t s b halo" text-anchor="start">spaceward 10.251.2.0/24</text>
-<text x="786" y="173" class="t s halo" text-anchor="start">.2</text>
-<text x="786" y="563" class="t s halo" text-anchor="start">.8</text>
-<text x="1556" y="173" class="t s halo" text-anchor="start">.2</text>
-<text x="1556" y="563" class="t s halo" text-anchor="start">.44</text>
+<text x="896" y="173" class="t s halo" text-anchor="start">.2</text>
+<text x="896" y="563" class="t s halo" text-anchor="start">.8</text>
+<text x="1666" y="173" class="t s halo" text-anchor="start">.2</text>
+<text x="1666" y="563" class="t s halo" text-anchor="start">.44</text>
 <text x="273.5" y="325" class="t s halo" text-anchor="end">.2</text>
 <text x="346" y="563" class="t s halo" text-anchor="start">.33</text>
 <text x="126" y="324" class="t s halo" text-anchor="start">.33</text>
@@ -209,14 +209,14 @@
 <text x="1226" y="563" class="t s halo" text-anchor="start">.44</text>
 <text x="1226" y="173" class="t s halo" text-anchor="start">.9</text>
 <text x="1336" y="563" class="t s halo" text-anchor="start">.189</text>
-<text x="1666" y="173" class="t s halo" text-anchor="start">.44</text>
-<text x="1654" y="454" class="t s halo" text-anchor="end">.44</text>
-<text x="1666" y="563" class="t s halo" text-anchor="start">.44</text>
+<text x="1556" y="173" class="t s halo" text-anchor="start">.44</text>
+<text x="1556" y="433" class="t s halo" text-anchor="start">.44</text>
+<text x="1556" y="563" class="t s halo" text-anchor="start">.44</text>
 <text x="236" y="563" class="t s halo" text-anchor="start">.1</text>
-<text x="896" y="563" class="t s halo" text-anchor="start">.1</text>
+<text x="786" y="563" class="t s halo" text-anchor="start">.1</text>
 <text x="1446" y="563" class="t s halo" text-anchor="start">.1</text>
-<path d="M780 554 L785 546 L775 546 Z M774 554 h12 v2 h-12 Z" class="arrow"/>
-<path d="M1550 554 L1555 546 L1545 546 Z M1544 554 h12 v2 h-12 Z" class="arrow"/>
+<path d="M890 554 L895 546 L885 546 Z M884 554 h12 v2 h-12 Z" class="arrow"/>
+<path d="M1660 554 L1665 546 L1655 546 Z M1654 554 h12 v2 h-12 Z" class="arrow"/>
 <path d="M340 554 L345 546 L335 546 Z M334 554 h12 v2 h-12 Z" class="arrow"/>
 <path d="M1220 554 L1225 546 L1215 546 Z M1214 554 h12 v2 h-12 Z" class="arrow"/>
 <path d="M230 749 L235 741 L225 741 Z M224 749 h12 v2 h-12 Z" class="arrow"/>
