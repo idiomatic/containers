@@ -92,7 +92,7 @@
 <text x="98.0" y="501" class="t s" text-anchor="middle">:445 :80 :443</text>
 <text x="98.0" y="515" class="t s" text-anchor="middle">:8080 :9091</text>
 <text x="98.0" y="529" class="t s" text-anchor="middle">:4450 :2049 :20048</text>
-<text x="98.0" y="543" class="t s" text-anchor="middle">→ site 2</text>
+<text x="98.0" y="543" class="t s" text-anchor="middle">→ .2.10–11 .2.22–25</text>
 <line x1="98" y1="555" x2="98" y2="570" class="wire"/>
 <circle cx="98" cy="570" r="4.5" class="dot lan"/>
 <rect x="330" y="288" width="125" height="44" rx="5" class="box walkabout"/>
@@ -139,8 +139,8 @@
 <rect x="531" y="213" width="128" height="58" rx="5" class="box mullvad"/>
 <rect x="526" y="218" width="128" height="58" rx="5" class="box mullvad"/>
 <text x="590.0" y="236" class="t b" text-anchor="middle">socat</text>
-<text x="590.0" y="250" class="t s" text-anchor="middle">:8080 → tinyproxy</text>
-<text x="590.0" y="264" class="t s" text-anchor="middle">:9091 → transmission</text>
+<text x="590.0" y="250" class="t s" text-anchor="middle">:8080 → .2.20</text>
+<text x="590.0" y="264" class="t s" text-anchor="middle">:9091 → .2.21</text>
 <circle cx="590" cy="570" r="4.5" class="dot lan"/>
 <line x1="810" y1="440" x2="810" y2="476" class="wire"/>
 <circle cx="810" cy="440" r="4.5" class="dot spaceward"/>
@@ -148,7 +148,7 @@
 <rect x="746" y="476" width="128" height="58" rx="5" class="box spaceward"/>
 <text x="810.0" y="494" class="t b" text-anchor="middle">socat</text>
 <text x="810.0" y="508" class="t s" text-anchor="middle">:1445 :873</text>
-<text x="810.0" y="522" class="t s" text-anchor="middle">→ site 3's NAS</text>
+<text x="810.0" y="522" class="t s" text-anchor="middle">→ .3.15–16</text>
 <line x1="810" y1="534" x2="810" y2="570" class="wire"/>
 <circle cx="810" cy="570" r="4.5" class="dot lan"/>
 <rect x="1042" y="418" width="125" height="44" rx="5" class="box spaceward"/>
@@ -168,7 +168,7 @@
 <circle cx="1344" cy="180" r="4.5" class="dot nordvpn"/>
 <rect x="1280" y="218" width="128" height="44" rx="5" class="box nordvpn"/>
 <text x="1344.0" y="236" class="t b" text-anchor="middle">socat</text>
-<text x="1344.0" y="250" class="t s" text-anchor="middle">:8080 → tinyproxy</text>
+<text x="1344.0" y="250" class="t s" text-anchor="middle">:8080 → .3.20</text>
 <line x1="1344" y1="445" x2="1344" y2="570" class="wire"/>
 <circle cx="1344" cy="570" r="4.5" class="dot lan"/>
 <line x1="1454" y1="440" x2="1454" y2="476" class="wire"/>
@@ -178,7 +178,7 @@
 <text x="1454.0" y="494" class="t b" text-anchor="middle">socat</text>
 <text x="1454.0" y="508" class="t s" text-anchor="middle">:445 :80 :443 :9091</text>
 <text x="1454.0" y="522" class="t s" text-anchor="middle">:4450 :2049 :20048</text>
-<text x="1454.0" y="536" class="t s" text-anchor="middle">→ site 2</text>
+<text x="1454.0" y="536" class="t s" text-anchor="middle">→ .2.11 .2.22–25</text>
 <line x1="1454" y1="548" x2="1454" y2="570" class="wire"/>
 <circle cx="1454" cy="570" r="4.5" class="dot lan"/>
 <line x1="1234" y1="440" x2="1234" y2="476" class="wire"/>
@@ -187,7 +187,7 @@
 <rect x="1170" y="476" width="128" height="58" rx="5" class="box spaceward"/>
 <text x="1234.0" y="494" class="t b" text-anchor="middle">socat</text>
 <text x="1234.0" y="508" class="t s" text-anchor="middle">:445 :873</text>
-<text x="1234.0" y="522" class="t s" text-anchor="middle">→ turnkey NAS</text>
+<text x="1234.0" y="522" class="t s" text-anchor="middle">→ .1.189</text>
 <line x1="1234" y1="534" x2="1234" y2="570" class="wire"/>
 <circle cx="1234" cy="570" r="4.5" class="dot lan"/>
 <line x1="1124" y1="570" x2="1124" y2="600" class="wire"/>
@@ -234,7 +234,7 @@
 <circle cx="925" cy="772" r="4.5" class="dot internet"/>
 <rect x="850" y="698" width="150" height="44" rx="5" class="box internet"/>
 <text x="925.0" y="716" class="t b" text-anchor="middle">NAT router</text>
-<text x="925.0" y="730" class="t s" text-anchor="middle">UDP :51820 :51821 → hub</text>
+<text x="925.0" y="730" class="t s" text-anchor="middle">UDP :51820 :51821 → .0.8</text>
 <text x="931" y="563" class="t s halo" text-anchor="start">.1</text>
 <path d="M925 762 L930 754 L920 754 Z M919 762 h12 v2 h-12 Z" class="arrow"/>
 <line x1="1289" y1="570" x2="1289" y2="705" class="wire"/>
