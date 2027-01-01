@@ -1,0 +1,16 @@
+app   := "znfsd"
+image := app
+
+[private]
+default:
+    @just --list
+
+build:
+    podman build --tag {{image}} .
+
+upgrade: build
+
+destroy: rmimage
+
+rmimage:
+    podman rmi --ignore {{image}}

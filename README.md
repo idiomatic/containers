@@ -36,6 +36,8 @@ Podman containers for home servers at three sites, one per directory, each drive
 * **transmission:** a BitTorrent client inside a VPN network, downloading into `/tank/downloads` (`incomplete`, then `complete`) and watching `transmission-watch` for torrent files. Its web UI, on port 9091, is reached through a socat relay.
 * **wireguard:** joins a container network across sites, or sends it out through a VPN provider; see [wireguard/README.md](wireguard/README.md).
 * **zole:** [zole](https://github.com/idiomatic/zole), which punches through the NATs between two peers and tunnels a local service through the hole, built from its `main` (`just build`, or `podman build --build-arg REF=COMMIT .` for another) with Alpine's Zig. `just run ARGS…` runs it in the foreground on the host's network, so the NAT sees the host's own ports. Limit: Apple's `container` (macOS) has no host network, and its NAT changes the ports, so zole in it doesn't get through; a `--birthday=hard` punch from it reached the peer, which then carried no data.
+* **znfsd:** [znfsd](https://github.com/idiomatic/znfsd), an NFS v3 server, built from its `main` (`just build`, or `podman build --build-arg REF=COMMIT .` for another) with Alpine's Zig. Only the image so far: running it (exports, ports, `--run-as`) isn't set up yet.
+* **zsmbd:** [zsmbd](https://github.com/idiomatic/zsmbd), an SMB 3.1.1 server, built the same way with `-Dcpu=native`, so signing and encryption use the building host's hardware AES and the image runs only on CPUs like it. Only the image so far, as for znfsd.
 
 ## Todo
 
